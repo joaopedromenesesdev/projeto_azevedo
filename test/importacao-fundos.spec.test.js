@@ -175,7 +175,7 @@ test('AC-021: Input numérico direto de % do Assessor recalcula preview e lança
     fundsImportState: { preview: preview65 },
   });
   assert.ok(cardHtml.includes('id="funds-advisor-split"'));
-  assert.ok(cardHtml.includes('type="number"'));
+  assert.ok(cardHtml.includes('inputmode="decimal"'));
   assert.ok(cardHtml.includes('id="funds-csv-file"'));
 });
 

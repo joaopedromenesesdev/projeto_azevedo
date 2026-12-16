@@ -510,11 +510,11 @@ th.num {
   background: var(--card-bg);
   border: 1px solid var(--border-color);
   border-radius: var(--radius);
-  padding: 18px 20px;
+  padding: 16px;
   box-shadow: var(--shadow-sm);
   display: flex;
   align-items: flex-start;
-  gap: 14px;
+  gap: 12px;
   transition: transform 0.35s var(--ease-expo), box-shadow 0.35s var(--ease-expo), border-color 0.35s var(--ease-expo);
 }
 
@@ -525,9 +525,9 @@ th.num {
 }
 
 .metric-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -536,8 +536,8 @@ th.num {
 }
 
 .metric-icon svg {
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
   stroke: currentColor;
   fill: none;
   stroke-width: 2;
@@ -614,10 +614,12 @@ th.num {
 
 .kpi-value {
   font-family: var(--font-sans);
-  font-size: 24px;
+  font-size: clamp(17px, 1.35vw, 22px);
   font-weight: 800;
   color: var(--text-main);
   font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   letter-spacing: -0.5px;
   line-height: 1.15;
 }
@@ -2432,6 +2434,9 @@ table.pdf-compact-table .cell-sub {
 .pdf-subbox {
   padding: 8px 10px;
   margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
 }
 
 /* Observações Editáveis por Página no Preview */

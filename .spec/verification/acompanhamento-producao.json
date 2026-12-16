@@ -1,7 +1,7 @@
 {
   "feature": "acompanhamento-producao",
-  "timestamp": "2026-12-16T17:49:45.259Z",
-  "gitRev": "99c2742",
+  "timestamp": "2026-12-16T17:54:58.671Z",
+  "gitRev": "5e5b363",
   "command": "node --test --test-reporter=tap \"test/*.test.js\" \"tests/*.test.js\"",
   "reporter": "tap",
   "exitCode": 0,

@@ -264,12 +264,11 @@ export function renderFundsImportCard({
             <input
               id="funds-advisor-split"
               name="fundsAdvisorSplit"
-              type="number"
+              type="text"
               inputmode="decimal"
-              min="0"
-              max="100"
-              step="0.5"
+              autocomplete="off"
               value="${escapeHtml(splitPctValue)}"
+              placeholder="Ex.: 50"
               aria-label="Porcentagem do assessor para Fundos"
             />
             <span class="funds-split-suffix">%</span>
