@@ -163,7 +163,7 @@ export const TAX_CATALOG = Object.freeze([
     iss: 0.02,
     total: 0.0665,
     issVariavelCorretagem: false,
-    mappedCategoryId: null,
+    mappedCategoryId: 'fundos',
   }),
   Object.freeze({
     id: 'btg-fundos-rebate',
@@ -176,7 +176,7 @@ export const TAX_CATALOG = Object.freeze([
     iss: 0.02,
     total: 0.0665,
     issVariavelCorretagem: false,
-    mappedCategoryId: null,
+    mappedCategoryId: 'fundos',
   }),
 
   // BTG Pactual C T V M S.A. (3 produtos)
@@ -304,6 +304,9 @@ export function getTaxItemsForCategory(categoryId) {
     return TAX_CATALOG.filter(
       (item) => item.id === 'btg-rv-estruturada' || item.id === 'btg-rv-oferta-publica',
     );
+  }
+  if (categoryId === 'fundos') {
+    return TAX_CATALOG.filter((item) => item.mercado === 'Fundos');
   }
   return [];
 }

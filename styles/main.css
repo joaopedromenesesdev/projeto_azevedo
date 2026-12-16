@@ -1076,7 +1076,7 @@ table.report-table tfoot td {
 }
 
 .chart-svg-bars {
-  max-height: 225px;
+  max-height: 260px;
   max-width: 680px;
   margin: 0 auto;
 }
@@ -1543,7 +1543,7 @@ table.report-table tfoot td {
 
 .exec-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -2244,7 +2244,7 @@ table.report-table tfoot td {
 }
 
 .pdf-kpi-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -2565,6 +2565,355 @@ body.pdf-exporting .btn-add-nota-pagina,
 body.pdf-exporting .btn-delete-nota,
 body.pdf-exporting .add-note-toolbar {
   display: none !important;
+}
+
+/* ============================================================================
+   IMPORTADOR DE PLANILHA DE FUNDOS (POWER BI BTG) — RITMO WEALTH PRO
+   ============================================================================ */
+.funds-shortcut-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(154, 123, 44, 0.35);
+  border-left: 4px solid var(--gold-metallic);
+  background: linear-gradient(135deg, #fffdf7 0%, var(--gold-soft) 100%);
+}
+
+.funds-shortcut-bar strong {
+  display: block;
+  font-size: 13.5px;
+  color: var(--primary);
+}
+
+.funds-shortcut-bar span {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.funds-import-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid #cbd5e1;
+  border-top: 4px solid #06b6d4;
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.funds-import-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.funds-import-eyebrow {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: #0891b2;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.funds-import-title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.funds-import-sub {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  max-width: 660px;
+  line-height: 1.5;
+}
+
+.funds-split-box {
+  min-width: 235px;
+  background: #ffffff;
+  border: 1px solid #bfdbfe;
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.funds-split-box label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--primary);
+  margin-bottom: 6px;
+}
+
+.funds-split-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.funds-split-input-wrap input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--primary);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--status-success-deep);
+  background: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.funds-split-input-wrap input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.14);
+}
+
+.funds-split-suffix {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.funds-split-box small {
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.funds-upload-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.funds-file-drop {
+  flex: 1;
+  min-width: 280px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1.5px dashed #94a3b8;
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease-expo), background-color 0.2s var(--ease-expo);
+}
+
+.funds-file-drop:hover {
+  border-color: var(--accent);
+  background: var(--accent-blue-soft);
+}
+
+.funds-file-drop input[type='file'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.funds-file-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--nav-gradient);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.funds-file-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.funds-paste-box {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.funds-paste-box label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.funds-paste-box textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  padding: 10px 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: var(--text-main);
+  background: #ffffff;
+  resize: vertical;
+}
+
+.funds-preview-box {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.funds-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 10px;
+}
+
+.funds-stat-pill {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.funds-stat-pill span {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+}
+
+.funds-stat-pill strong {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.funds-stat-pill small {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.funds-stat-pill.pill-success {
+  background: var(--status-success-soft);
+  border-color: var(--status-success-border);
+}
+
+.funds-stat-pill.pill-success strong {
+  color: var(--status-success-deep);
+}
+
+.funds-stat-pill.pill-muted {
+  background: var(--gold-soft);
+  border-color: rgba(154, 123, 44, 0.3);
+}
+
+.funds-stat-pill.pill-info {
+  background: var(--accent-blue-soft);
+  border-color: #bfdbfe;
+}
+
+.funds-live-totals {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.funds-launch-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+}
+
+.funds-mode-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.funds-radio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.funds-radio-pill.active {
+  border-color: var(--primary);
+  background: var(--accent-blue-soft);
+  color: var(--primary);
+}
+
+.funds-details-block {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+}
+
+.funds-details-block summary {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.funds-details-muted summary {
+  color: var(--gold-text);
+}
+
+.funds-last-summary {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--status-success-soft);
+  border: 1px solid var(--status-success-border);
+  color: var(--status-success-deep);
+  font-size: 12.5px;
+  line-height: 1.45;
 }
 
 @media (prefers-reduced-motion: reduce) {

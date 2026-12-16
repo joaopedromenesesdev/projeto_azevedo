@@ -15,6 +15,11 @@ import {
   exportOperationsToCsv,
   importStateFromJson,
 } from './core/exporter.js';
+import {
+  MAX_FUNDS_CSV_BYTES,
+  buildFundsImportPreview,
+  parsePowerBiFundsCsv,
+} from './core/funds-csv-importer.js';
 import { getTaxItemById } from './core/tax-catalog.js';
 import { buildExecutiveReport } from './core/report-model.js';
 import { destroyPdfCharts, hydratePdfCharts } from './ui/charts.js';
@@ -116,6 +121,7 @@ function initApp() {
   }
 
   let pdfNotes = loadSessionNotes();
+  const boundNoteElements = new WeakSet();
 
   function persistSessionNotes() {
     try {
@@ -157,8 +163,8 @@ function initApp() {
     if (!scope) return;
 
     scope.querySelectorAll('.btn-add-nota-pagina').forEach((btn) => {
-      if (btn.dataset.boundNoteBtn === 'true') return;
-      btn.dataset.boundNoteBtn = 'true';
+      if (boundNoteElements.has(btn)) return;
+      boundNoteElements.add(btn);
       btn.addEventListener('click', () => {
         const pagina = Number(btn.dataset.pagina);
         if (!Number.isInteger(pagina)) return;
@@ -181,8 +187,8 @@ function initApp() {
 
     scope.querySelectorAll('textarea.nota-pagina-textarea').forEach((ta) => {
       autoResizeTextarea(ta);
-      if (ta.dataset.boundNoteTa === 'true') return;
-      ta.dataset.boundNoteTa = 'true';
+      if (boundNoteElements.has(ta)) return;
+      boundNoteElements.add(ta);
       ta.addEventListener('input', () => {
         const noteId = ta.dataset.notaId;
         autoResizeTextarea(ta);
@@ -204,8 +210,8 @@ function initApp() {
     });
 
     scope.querySelectorAll('.btn-delete-nota').forEach((btn) => {
-      if (btn.dataset.boundNoteDel === 'true') return;
-      btn.dataset.boundNoteDel = 'true';
+      if (boundNoteElements.has(btn)) return;
+      boundNoteElements.add(btn);
       btn.addEventListener('click', () => {
         const noteId = btn.dataset.deleteNotaId;
         pdfNotes = pdfNotes.filter((n) => n.id !== noteId);
@@ -530,6 +536,55 @@ function initApp() {
   );
   const opsFilters = { search: '', dateFrom: '', dateTo: '' };
 
+  const fundsImportState = {
+    fileName: '',
+    parsedCsv: null,
+    preview: null,
+    mode: 'replace',
+    showPasteArea: false,
+    pasteText: '',
+    advisorSplitRaw: String(Number((store.getRules().fundos.advisorSplitRate * 100).toFixed(2))),
+    error: '',
+    lastLaunchSummary: null,
+  };
+
+  function recomputeFundsPreview() {
+    if (!fundsImportState.parsedCsv) {
+      fundsImportState.preview = null;
+      return;
+    }
+    const p = parsePeriodoString(store.getMetadata().periodo);
+    fundsImportState.preview = buildFundsImportPreview(fundsImportState.parsedCsv, {
+      customRules: store.getRules(),
+      data: buildDefaultDateForPeriodo(p.mes, p.ano),
+    });
+  }
+
+  function handleFundsCsvText(csvText, sourceName) {
+    clearAlert();
+    try {
+      const parsed = parsePowerBiFundsCsv(csvText);
+      fundsImportState.fileName = sourceName;
+      fundsImportState.parsedCsv = parsed;
+      fundsImportState.error = '';
+      recomputeFundsPreview();
+      selectedCategoryId = 'fundos';
+      render();
+      const s = parsed.stats;
+      showAlert(
+        'info',
+        `Prévia pronta (${s.totalFundsRead} fundos lidos): ${s.eligibleCount} com ROA geram resultado, ${s.skippedNoRoaCount} sem ROA ignorados e ${s.totalRowsIgnored} linha(s) de total descartada(s).`,
+      );
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Falha ao processar o CSV de Fundos.';
+      fundsImportState.parsedCsv = null;
+      fundsImportState.preview = null;
+      fundsImportState.error = msg;
+      render();
+      showAlert('error', msg);
+    }
+  }
+
   const taxFilters = { entidade: '', mercado: '', filial: '', search: '' };
   const taxSimState = {
     taxCatalogId: 'btg-rv-bolsa',
@@ -543,6 +598,15 @@ function initApp() {
 
   store.subscribe((nextState) => {
     saveStateToStorage(adapter, nextState);
+    if (fundsImportState.parsedCsv) {
+      recomputeFundsPreview();
+    }
+    const splitEl = typeof document !== 'undefined' ? document.getElementById('funds-advisor-split') : null;
+    if (!splitEl || document.activeElement !== splitEl) {
+      fundsImportState.advisorSplitRaw = String(
+        Number((nextState.customRules.fundos.advisorSplitRate * 100).toFixed(2)),
+      );
+    }
     render();
   });
 
@@ -817,6 +881,133 @@ function initApp() {
       }
     });
 
+    // Atalho e controles do importador de Planilha de Fundos (Power BI BTG)
+    document.getElementById('btn-open-funds-import')?.addEventListener('click', () => {
+      selectedCategoryId = 'fundos';
+      listScope = 'selected';
+      render();
+    });
+
+    document.getElementById('funds-advisor-split')?.addEventListener('input', (e) => {
+      const rawVal = e.target.value;
+      fundsImportState.advisorSplitRaw = rawVal;
+      const rate = parsePercentInput(rawVal);
+      if (Number.isFinite(rate) && rate >= 0 && rate <= 1) {
+        const selStart = e.target.selectionStart;
+        store.updateCategoryRule('fundos', { advisorSplitRate: rate });
+        const freshEl = document.getElementById('funds-advisor-split');
+        if (freshEl) {
+          freshEl.focus();
+          if (typeof selStart === 'number' && typeof freshEl.setSelectionRange === 'function') {
+            try {
+              freshEl.setSelectionRange(selStart, selStart);
+            } catch {
+              // inputs type="number" não suportam setSelectionRange em todos os browsers
+            }
+          }
+        }
+      }
+    });
+
+    document.getElementById('funds-advisor-split')?.addEventListener('change', (e) => {
+      const rate = parsePercentInput(e.target.value);
+      if (!Number.isFinite(rate) || rate < 0 || rate > 1) {
+        fundsImportState.advisorSplitRaw = String(
+          Number((store.getRules().fundos.advisorSplitRate * 100).toFixed(2)),
+        );
+        showAlert('error', 'Informe uma porcentagem válida para o assessor entre 0% e 100%.');
+        render();
+      }
+    });
+
+    document.getElementById('funds-csv-file')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      if (file.size > MAX_FUNDS_CSV_BYTES) {
+        const msg = `Arquivo CSV excede o limite máximo permitido (${Math.round(MAX_FUNDS_CSV_BYTES / (1024 * 1024))} MB).`;
+        fundsImportState.error = msg;
+        fundsImportState.parsedCsv = null;
+        fundsImportState.preview = null;
+        render();
+        showAlert('error', msg);
+        return;
+      }
+      try {
+        const text = await file.text();
+        handleFundsCsvText(text, file.name);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Não foi possível ler o arquivo CSV.';
+        fundsImportState.error = msg;
+        render();
+        showAlert('error', msg);
+      }
+    });
+
+    document.getElementById('btn-toggle-paste-csv')?.addEventListener('click', () => {
+      fundsImportState.showPasteArea = !fundsImportState.showPasteArea;
+      render();
+    });
+
+    document.getElementById('funds-csv-paste')?.addEventListener('input', (e) => {
+      fundsImportState.pasteText = e.target.value;
+    });
+
+    document.getElementById('btn-parse-pasted-csv')?.addEventListener('click', () => {
+      handleFundsCsvText(fundsImportState.pasteText, 'CSV colado manualmente');
+    });
+
+    document.querySelectorAll('input[name="funds-import-mode"]').forEach((radio) => {
+      radio.addEventListener('change', (e) => {
+        fundsImportState.mode = e.target.value === 'append' ? 'append' : 'replace';
+        render();
+      });
+    });
+
+    document.getElementById('btn-clear-funds-preview')?.addEventListener('click', () => {
+      fundsImportState.fileName = '';
+      fundsImportState.parsedCsv = null;
+      fundsImportState.preview = null;
+      fundsImportState.error = '';
+      render();
+    });
+
+    document.getElementById('btn-launch-funds')?.addEventListener('click', () => {
+      if (!fundsImportState.preview || fundsImportState.preview.operationsToImport.length === 0) {
+        showAlert('error', 'Não há fundos com ROA positivo prontos para lançamento.');
+        return;
+      }
+      try {
+        const prev = fundsImportState.preview;
+        const result = store.importCategoryOperations('fundos', prev.operationsToImport, {
+          mode: fundsImportState.mode,
+        });
+        fundsImportState.lastLaunchSummary = {
+          fileName: fundsImportState.fileName,
+          importedCount: result.importedCount,
+          replacedCount: result.replacedCount,
+          skippedNoRoaCount: prev.stats.skippedNoRoaCount,
+          totalRowsIgnored: prev.stats.totalRowsIgnored,
+          receitaBruta: prev.totals.receitaBruta,
+          liquido: prev.totals.liquido,
+        };
+        fundsImportState.parsedCsv = null;
+        fundsImportState.preview = null;
+        fundsImportState.error = '';
+        render();
+        const modeText =
+          result.mode === 'replace' && result.replacedCount > 0
+            ? ` (substituindo ${result.replacedCount} anterior${result.replacedCount === 1 ? '' : 'es'})`
+            : '';
+        showAlert(
+          'success',
+          `${result.importedCount} fundos lançados automaticamente em Fundos${modeText}. ${prev.stats.skippedNoRoaCount} fundos sem ROA foram ignorados sem atribuição de resultado.`,
+        );
+      } catch (err) {
+        showAlert('error', err instanceof Error ? err.message : 'Erro ao lançar fundos automaticamente.');
+      }
+    });
+
     // Escopo da tabela (somente categoria selecionada vs todas) e filtros
     document.getElementById('cat-list-scope')?.addEventListener('change', (e) => {
       listScope = e.target.value === 'all' ? 'all' : 'selected';
@@ -1048,6 +1239,7 @@ function initApp() {
         filters: opsFilters,
         listScope,
         countsByCategory,
+        fundsImportState,
       });
       bindLancamentosEvents();
     } else if (activeTab === 'tax-catalog') {

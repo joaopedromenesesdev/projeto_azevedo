@@ -1,7 +1,7 @@
 /**
- * View unificada de Lançamentos com seletor único das 5 categorias oficiais da planilha,
- * preview instantâneo, seleção opcional de produto do catálogo PDF, toggle ISS RJ/SP
- * e opção de visualizar apenas a categoria selecionada ou todas (AC-001..AC-006, AC-009..AC-011).
+ * View unificada de Lançamentos com seletor único das 6 categorias oficiais
+ * (5 categorias da planilha + 6ª categoria Fundos), card destacado de importação CSV Power BI BTG,
+ * input direto de % do Assessor, preview instantâneo, produto do catálogo PDF e toggle ISS RJ/SP.
  */
 
 import { CATEGORY_IDS, DEFAULT_CATEGORY_RULES, getCategoryRule } from '../core/categories.js';
@@ -11,6 +11,7 @@ import {
   escapeHtml,
   formatCurrency,
   formatDateBR,
+  formatNumber,
   formatPercent,
   parseNumberInput,
   parsePercentInput,
@@ -38,6 +39,289 @@ export function computeLivePreview(categoryId, formState, customRules) {
   }
 }
 
+/**
+ * Renderiza o card destacado "Importar Planilha de Fundos (Power BI BTG)" (AC-021, AC-024, AC-025).
+ * Todos os textos oriundos do CSV (Fundo, Categoria, ISIN, Liquidez) passam por escapeHtml.
+ */
+export function renderFundsImportCard({
+  fundRule,
+  fundsImportState = {},
+  existingFundsCount = 0,
+}) {
+  const splitPctValue =
+    fundsImportState.advisorSplitRaw !== undefined && fundsImportState.advisorSplitRaw !== null
+      ? String(fundsImportState.advisorSplitRaw)
+      : String(Number((fundRule.advisorSplitRate * 100).toFixed(2)));
+  const importMode = fundsImportState.mode === 'append' ? 'append' : 'replace';
+  const showPasteArea = Boolean(fundsImportState.showPasteArea);
+  const pasteText = fundsImportState.pasteText ?? '';
+  const fileName = fundsImportState.fileName ?? '';
+  const preview = fundsImportState.preview ?? null;
+  const lastLaunchSummary = fundsImportState.lastLaunchSummary ?? null;
+  const errorMsg = fundsImportState.error ?? '';
+
+  const previewSectionHtml = preview
+    ? `
+      <div class="funds-preview-box" id="funds-preview-box" aria-live="polite">
+        <div class="funds-stats-grid">
+          <div class="funds-stat-pill">
+            <span>Fundos lidos no CSV</span>
+            <strong class="number-font">${preview.stats.totalFundsRead}</strong>
+          </div>
+          <div class="funds-stat-pill pill-success">
+            <span>Com ROA (geram resultado)</span>
+            <strong class="number-font">${preview.stats.eligibleCount}</strong>
+            <small>${escapeHtml(formatCurrency(preview.stats.eligibleValorAlocado))}</small>
+          </div>
+          <div class="funds-stat-pill pill-muted">
+            <span>Sem ROA (sem resultado)</span>
+            <strong class="number-font">${preview.stats.skippedNoRoaCount}</strong>
+            <small>${escapeHtml(formatCurrency(preview.stats.skippedValorAlocado))} ignorados</small>
+          </div>
+          <div class="funds-stat-pill pill-info">
+            <span>Linha TOTAL / Filtros ignorados</span>
+            <strong class="number-font">${preview.stats.totalRowsIgnored} total · ${preview.stats.filterRowsIgnored} filtro${preview.stats.filterRowsIgnored === 1 ? '' : 's'}</strong>
+            <small>${preview.stats.totalRowValor > 0 ? `Total ${escapeHtml(formatCurrency(preview.stats.totalRowValor))} não duplicado` : 'Sem duplicação de total'}</small>
+          </div>
+        </div>
+
+        <div class="live-preview funds-live-totals" id="funds-import-totals">
+          <div class="live-preview-item">
+            <span>Volume Elegível (${preview.totals.count} fundos)</span>
+            <strong>${escapeHtml(formatCurrency(preview.totals.valor))}</strong>
+          </div>
+          <div class="live-preview-item">
+            <span>Receita Bruta (ROA / 12)</span>
+            <strong>${escapeHtml(formatCurrency(preview.totals.receitaBruta))}</strong>
+          </div>
+          <div class="live-preview-item">
+            <span>Impostos BTG (${escapeHtml(formatPercent(preview.appliedRule.btgTaxRate))})</span>
+            <strong class="cell-tax">${escapeHtml(formatCurrency(preview.totals.impostosBtg))}</strong>
+          </div>
+          <div class="live-preview-item">
+            <span>Repasse Pace (${escapeHtml(formatPercent(preview.appliedRule.btgRepasseRate, 0))})</span>
+            <strong>${escapeHtml(formatCurrency(preview.totals.repassePaceBruto))}</strong>
+          </div>
+          <div class="live-preview-item">
+            <span>Impostos Pace (${escapeHtml(formatPercent(preview.appliedRule.paceTaxRate, 0))})</span>
+            <strong class="cell-tax">${escapeHtml(formatCurrency(preview.totals.impostosPace))}</strong>
+          </div>
+          <div class="live-preview-item">
+            <span>Líquido Pace</span>
+            <strong>${escapeHtml(formatCurrency(preview.totals.liquido))}</strong>
+          </div>
+          <div class="live-preview-item em">
+            <span>Assessor (${escapeHtml(formatPercent(preview.appliedRule.advisorSplitRate, 2))})</span>
+            <strong>${escapeHtml(formatCurrency(preview.totals.assessor))}</strong>
+          </div>
+        </div>
+
+        <div class="funds-launch-bar">
+          <div class="funds-mode-group" role="radiogroup" aria-label="Modo de lançamento em Fundos">
+            <label class="funds-radio-pill ${importMode === 'replace' ? 'active' : ''}">
+              <input type="radio" name="funds-import-mode" value="replace" ${importMode === 'replace' ? 'checked' : ''} />
+              <span>Substituir lançamentos anteriores de Fundos${existingFundsCount > 0 ? ` (${existingFundsCount})` : ''}</span>
+            </label>
+            <label class="funds-radio-pill ${importMode === 'append' ? 'active' : ''}">
+              <input type="radio" name="funds-import-mode" value="append" ${importMode === 'append' ? 'checked' : ''} />
+              <span>Acrescentar aos existentes</span>
+            </label>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" id="btn-clear-funds-preview" class="btn btn-outline btn-sm">Descartar prévia</button>
+            <button type="button" id="btn-launch-funds" class="btn btn-success" ${preview.totals.count === 0 ? 'disabled' : ''}>
+              Lançar Automaticamente (${preview.totals.count} fundo${preview.totals.count === 1 ? '' : 's'})
+            </button>
+          </div>
+        </div>
+
+        ${
+          preview.items.length > 0
+            ? `
+          <details class="funds-details-block">
+            <summary>Ver pré-visualização detalhada dos ${preview.items.length} fundos com ROA (&gt; 0)</summary>
+            <div class="table-wrap-fit" style="margin-top:10px;">
+              <table class="table-compact">
+                <thead>
+                  <tr>
+                    <th>Fundo / ISIN</th>
+                    <th>Subcategoria</th>
+                    <th class="num">Valor Alocado</th>
+                    <th class="num">ROA ADM / Mensal</th>
+                    <th class="num">Rec. Bruta</th>
+                    <th class="num">Líquido Pace</th>
+                    <th class="num">Assessor</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${preview.items
+                    .map(
+                      ({ fund, calc }) => `
+                    <tr>
+                      <td class="cell-text-wrap">
+                        <strong>${escapeHtml(fund.fundo)}</strong>
+                        ${
+                          fund.isin || fund.liquidezMax
+                            ? `<span class="cell-sub">${escapeHtml([fund.isin, fund.liquidezMax].filter(Boolean).join(' · '))}</span>`
+                            : ''
+                        }
+                      </td>
+                      <td class="cell-text-wrap">${escapeHtml(fund.categoria || 'Fundos BTG')}</td>
+                      <td class="num">${escapeHtml(formatCurrency(fund.valorAlocado))}</td>
+                      <td class="num">
+                        ${escapeHtml(formatPercent(fund.taxaMensal, 4))}
+                        <span class="cell-sub">ROA ${escapeHtml(formatPercent(fund.roaAdm, 2))} a.a.</span>
+                      </td>
+                      <td class="num">${escapeHtml(formatCurrency(calc.receitaBruta))}</td>
+                      <td class="num">${escapeHtml(formatCurrency(calc.liquido))}</td>
+                      <td class="num cell-assessor">${escapeHtml(formatCurrency(calc.assessor))}</td>
+                    </tr>
+                  `,
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        `
+            : ''
+        }
+
+        ${
+          preview.skippedNoRoaFunds.length > 0
+            ? `
+          <details class="funds-details-block funds-details-muted">
+            <summary>Ver os ${preview.skippedNoRoaFunds.length} fundos sem ROA (ignorados — sem atribuição de resultado)</summary>
+            <div class="table-wrap-fit" style="margin-top:10px;">
+              <table class="table-compact">
+                <thead>
+                  <tr>
+                    <th>Fundo / ISIN</th>
+                    <th>Subcategoria</th>
+                    <th class="num">Valor Alocado</th>
+                    <th>Motivo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${preview.skippedNoRoaFunds
+                    .map(
+                      (fund) => `
+                    <tr>
+                      <td class="cell-text-wrap">
+                        <strong>${escapeHtml(fund.fundo)}</strong>
+                        ${
+                          fund.isin || fund.liquidezMax
+                            ? `<span class="cell-sub">${escapeHtml([fund.isin, fund.liquidezMax].filter(Boolean).join(' · '))}</span>`
+                            : ''
+                        }
+                      </td>
+                      <td class="cell-text-wrap">${escapeHtml(fund.categoria || '—')}</td>
+                      <td class="num">${escapeHtml(formatCurrency(fund.valorAlocado))}</td>
+                      <td><span class="badge badge-gold">Sem ROA ADM — sem resultado</span></td>
+                    </tr>
+                  `,
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        `
+            : ''
+        }
+      </div>
+    `
+    : '';
+
+  const lastSummaryBannerHtml =
+    !preview && lastLaunchSummary
+      ? `
+      <div class="funds-last-summary" id="funds-last-summary">
+        <strong>Última importação aplicada (${escapeHtml(lastLaunchSummary.fileName || 'CSV Power BI')}):</strong>
+        <span>
+          ${lastLaunchSummary.importedCount} fundos com ROA lançados
+          (${escapeHtml(formatCurrency(lastLaunchSummary.receitaBruta))} bruto · ${escapeHtml(formatCurrency(lastLaunchSummary.liquido))} líquido),
+          ${lastLaunchSummary.skippedNoRoaCount} fundos sem ROA ignorados e
+          ${lastLaunchSummary.totalRowsIgnored} linha(s) de total descartada(s).
+        </span>
+      </div>
+    `
+      : '';
+
+  return `
+    <section class="funds-import-card" id="funds-import-card" aria-label="Importar Planilha de Fundos do Power BI BTG">
+      <div class="funds-import-header">
+        <div>
+          <div class="funds-import-eyebrow">AUTOMAÇÃO POWER BI BTG · MENSALIZADO (ROA ADM ÷ 12)</div>
+          <h3 class="funds-import-title">Importar Planilha de Fundos (Power BI)</h3>
+          <p class="funds-import-sub">
+            Suba o arquivo <code>.csv</code> exportado do Power BI BTG. O sistema descarta automaticamente a linha de TOTAL e o bloco de filtros, ignora fundos sem ROA e calcula <strong>ROA ADM / 12</strong> com BTG <strong>${escapeHtml(formatPercent(fundRule.btgTaxRate))}</strong>, Repasse <strong>${escapeHtml(formatPercent(fundRule.btgRepasseRate, 0))}</strong> e Pace <strong>${escapeHtml(formatPercent(fundRule.paceTaxRate, 0))}</strong>.
+          </p>
+        </div>
+        <div class="funds-split-box">
+          <label for="funds-advisor-split">% do Assessor (Fundos)</label>
+          <div class="funds-split-input-wrap">
+            <input
+              id="funds-advisor-split"
+              name="fundsAdvisorSplit"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              max="100"
+              step="0.5"
+              value="${escapeHtml(splitPctValue)}"
+              aria-label="Porcentagem do assessor para Fundos"
+            />
+            <span class="funds-split-suffix">%</span>
+          </div>
+          <small>Recalcula preview e lançamentos de Fundos em tempo real</small>
+        </div>
+      </div>
+
+      <div class="funds-upload-row">
+        <label class="funds-file-drop" for="funds-csv-file">
+          <input id="funds-csv-file" type="file" accept=".csv,text/csv,text/plain" />
+          <span class="funds-file-btn">Escolher arquivo .CSV</span>
+          <span class="funds-file-name" id="funds-csv-filename">
+            ${fileName ? escapeHtml(fileName) : 'Nenhum arquivo selecionado (formato Power BI BTG)'}
+          </span>
+        </label>
+
+        <button type="button" id="btn-toggle-paste-csv" class="btn btn-outline btn-sm">
+          ${showPasteArea ? 'Ocultar campo de colar CSV' : 'Ou colar CSV manualmente'}
+        </button>
+      </div>
+
+      ${
+        showPasteArea
+          ? `
+        <div class="funds-paste-box">
+          <label for="funds-csv-paste">Cole o conteúdo CSV exportado do Power BI (com cabeçalho ROA ADM, Fundo, Valor Alocado...)</label>
+          <textarea
+            id="funds-csv-paste"
+            rows="5"
+            placeholder="ROA ADM,ROA PERF,Fundo,Valor Alocado,Qtd Cotistas,Categoria,Liquidez Max,ISIN&#10;0.0018,0.04,ABS HIDRA FIC FM PCO,43202.1,1,Inflação,D+31,-"
+          >${escapeHtml(pasteText)}</textarea>
+          <div class="toolbar-group" style="justify-content:flex-end;">
+            <button type="button" id="btn-parse-pasted-csv" class="btn btn-primary btn-sm">Pré-visualizar CSV colado</button>
+          </div>
+        </div>
+      `
+          : ''
+      }
+
+      ${
+        errorMsg
+          ? `<div class="alert-banner error" role="alert" style="margin-top:12px;margin-bottom:0;"><span>${escapeHtml(errorMsg)}</span></div>`
+          : ''
+      }
+
+      ${previewSectionHtml}
+      ${lastSummaryBannerHtml}
+    </section>
+  `;
+}
+
 export function renderCategoryOperationsView({
   categoryId,
   customRules,
@@ -46,8 +330,10 @@ export function renderCategoryOperationsView({
   filters,
   listScope = 'selected',
   countsByCategory = {},
+  fundsImportState = {},
 }) {
   const rule = getCategoryRule(categoryId, customRules);
+  const fundRule = getCategoryRule('fundos', customRules);
   const catalogOptions = getTaxItemsForCategory(categoryId);
   const selectedCatalogItem = getTaxItemById(formState.taxCatalogId);
   const showIssToggle =
@@ -56,6 +342,7 @@ export function renderCategoryOperationsView({
   const preview = computeLivePreview(categoryId, formState, customRules);
   const isEditing = Boolean(formState.editingId);
   const showAllCategories = listScope === 'all';
+  const isFundosSelected = categoryId === 'fundos';
 
   const previewHtml = preview
     ? `
@@ -99,10 +386,13 @@ export function renderCategoryOperationsView({
 
   const rowsHtml =
     filteredResult.operations.length === 0
-      ? `<tr><td colspan="${totalCols}" class="empty-state"><strong>Nenhuma operação encontrada</strong><span>Use o formulário acima para adicionar um novo lançamento em ${escapeHtml(rule.name)}.</span></td></tr>`
+      ? `<tr><td colspan="${totalCols}" class="empty-state"><strong>Nenhuma operação encontrada</strong><span>${isFundosSelected ? 'Importe a planilha CSV do Power BI acima ou use o formulário para adicionar um lançamento manual em Fundos.' : `Use o formulário acima para adicionar um novo lançamento em ${escapeHtml(rule.name)}.`}</span></td></tr>`
       : filteredResult.operations
           .map((op) => {
             const opCat = DEFAULT_CATEGORY_RULES[op.categoryId];
+            const isFundOp = op.categoryId === 'fundos';
+            const rateDecimals = isFundOp ? 4 : 2;
+            const fundExtraMeta = [op.isin, op.liquidez].filter(Boolean).join(' · ');
             return `
           <tr>
             ${
@@ -117,11 +407,16 @@ export function renderCategoryOperationsView({
             <td class="cell-text-wrap">
               ${escapeHtml(op.produto || '—')}
               ${op.issMunicipio ? `<span class="badge badge-gold">${escapeHtml(op.issMunicipio)}</span>` : ''}
+              ${fundExtraMeta ? `<span class="cell-sub">${escapeHtml(fundExtraMeta)}</span>` : ''}
             </td>
             <td class="num">${escapeHtml(formatCurrency(op.valor))}</td>
             <td class="num">
-              ${escapeHtml(formatPercent(op.taxa))}
-              <span class="cell-sub">BTG ${escapeHtml(formatPercent(op.appliedRates.btgTaxRate))}</span>
+              ${escapeHtml(formatPercent(op.taxa, rateDecimals))}
+              <span class="cell-sub">${
+                op.roaAdmAnual
+                  ? `ROA ${escapeHtml(formatPercent(op.roaAdmAnual, 2))} a.a. · BTG ${escapeHtml(formatPercent(op.appliedRates.btgTaxRate))}`
+                  : `BTG ${escapeHtml(formatPercent(op.appliedRates.btgTaxRate))}`
+              }</span>
             </td>
             <td class="num">${escapeHtml(formatCurrency(op.receitaBruta))}</td>
             <td class="num cell-tax">${escapeHtml(formatCurrency(op.impostosBtg))}</td>
@@ -139,6 +434,24 @@ export function renderCategoryOperationsView({
         `;
           })
           .join('');
+
+  const fundsSectionHtml = isFundosSelected
+    ? renderFundsImportCard({
+        fundRule,
+        fundsImportState,
+        existingFundsCount: countsByCategory.fundos ?? 0,
+      })
+    : `
+      <div class="funds-shortcut-bar">
+        <div>
+          <strong>Planilha de Fundos do Power BI BTG?</strong>
+          <span>Importe o arquivo <code>.csv</code> com mensalização automática (ROA ADM ÷ 12) e input direto de % do assessor.</span>
+        </div>
+        <button type="button" id="btn-open-funds-import" class="btn btn-gold btn-sm">
+          Importar Planilha de Fundos (CSV)
+        </button>
+      </div>
+    `;
 
   return `
     <div class="panel">
@@ -158,14 +471,16 @@ export function renderCategoryOperationsView({
           <span class="badge badge-blue">BTG: ${escapeHtml(formatPercent(rule.btgTaxRate))}</span>
           <span class="badge badge-navy">Repasse: ${escapeHtml(formatPercent(rule.btgRepasseRate, 0))}</span>
           <span class="badge badge-gold">Pace aprox.: ${escapeHtml(formatPercent(rule.paceTaxRate, 0))}</span>
-          <span class="badge badge-green">Assessor: ${escapeHtml(formatPercent(rule.advisorSplitRate, 0))}</span>
+          <span class="badge badge-green">Assessor: ${escapeHtml(formatPercent(rule.advisorSplitRate, 2))}</span>
         </div>
       </div>
 
+      ${fundsSectionHtml}
+
       <form id="op-form" class="op-form" novalidate>
         <div class="field">
-          <label for="op-cliente">Cliente (opcional)</label>
-          <input id="op-cliente" name="cliente" type="text" value="${escapeHtml(formState.cliente)}" placeholder="Ex.: Empresa Alpha" />
+          <label for="op-cliente">${isFundosSelected ? 'Subcategoria / Cliente (opcional)' : 'Cliente (opcional)'}</label>
+          <input id="op-cliente" name="cliente" type="text" value="${escapeHtml(formState.cliente)}" placeholder="${isFundosSelected ? 'Ex.: Crédito Pós / Inflação' : 'Ex.: Empresa Alpha'}" />
         </div>
 
         <div class="field">
@@ -182,8 +497,8 @@ export function renderCategoryOperationsView({
         </div>
 
         <div class="field">
-          <label for="op-produto">Descrição do Produto</label>
-          <input id="op-produto" name="produto" type="text" value="${escapeHtml(formState.produto)}" placeholder="Ex.: CDB Banco X / Ações" />
+          <label for="op-produto">${isFundosSelected ? 'Nome do Fundo' : 'Descrição do Produto'}</label>
+          <input id="op-produto" name="produto" type="text" value="${escapeHtml(formState.produto)}" placeholder="${isFundosSelected ? 'Ex.: ABS HIDRA FIC FM PCO' : 'Ex.: CDB Banco X / Ações'}" />
         </div>
 
         ${
@@ -206,13 +521,13 @@ export function renderCategoryOperationsView({
         </div>
 
         <div class="field">
-          <label for="op-valor">Valor (R$) *</label>
+          <label for="op-valor">${isFundosSelected ? 'Valor Alocado (R$) *' : 'Valor (R$) *'}</label>
           <input id="op-valor" name="valor" type="text" inputmode="numeric" value="${escapeHtml(formState.valorRaw)}" placeholder="Ex.: 1.000.000,00" required />
         </div>
 
         <div class="field">
           <label for="op-taxa">${escapeHtml(rule.rateLabel)} (%) *</label>
-          <input id="op-taxa" name="taxa" type="text" inputmode="decimal" value="${escapeHtml(formState.taxaRaw)}" placeholder="${categoryId === 'renda_variavel' ? 'Ex.: 0,5' : 'Ex.: 2,0'}" required />
+          <input id="op-taxa" name="taxa" type="text" inputmode="decimal" value="${escapeHtml(formState.taxaRaw)}" placeholder="${categoryId === 'renda_variavel' ? 'Ex.: 0,5' : isFundosSelected ? 'Ex.: 0,015' : 'Ex.: 2,0'}" required />
         </div>
 
         <div class="field" style="flex-direction:row;gap:8px;align-items:center;">
@@ -231,7 +546,7 @@ export function renderCategoryOperationsView({
             <option value="selected" ${!showAllCategories ? 'selected' : ''}>Mostrar apenas: ${escapeHtml(rule.shortName)}</option>
             <option value="all" ${showAllCategories ? 'selected' : ''}>Mostrar todas as categorias</option>
           </select>
-          <input id="cat-search" class="search-input" type="search" placeholder="Filtrar por cliente ou produto..." value="${escapeHtml(filters.search)}" />
+          <input id="cat-search" class="search-input" type="search" placeholder="Filtrar por cliente, fundo ou produto..." value="${escapeHtml(filters.search)}" />
           <input id="cat-date-from" class="search-input" style="min-width:135px;" type="date" value="${escapeHtml(filters.dateFrom)}" title="Data inicial" />
           <input id="cat-date-to" class="search-input" style="min-width:135px;" type="date" value="${escapeHtml(filters.dateTo)}" title="Data final" />
           ${
@@ -250,8 +565,8 @@ export function renderCategoryOperationsView({
           <thead>
             <tr>
               ${showAllCategories ? '<th>Categoria</th>' : ''}
-              <th>Cliente / Data</th>
-              <th>Produto</th>
+              <th>${isFundosSelected ? 'Subcat. / Data' : 'Cliente / Data'}</th>
+              <th>${isFundosSelected ? 'Fundo / ISIN' : 'Produto'}</th>
               <th class="num">Valor</th>
               <th class="num">${escapeHtml(showAllCategories ? 'Taxa / BTG' : `${rule.rateLabel} / BTG`)}</th>
               <th class="num">Rec. Bruta</th>

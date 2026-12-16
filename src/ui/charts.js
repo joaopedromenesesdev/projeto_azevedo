@@ -592,7 +592,7 @@ export function hydratePdfCharts(scope, report) {
                 data: cats.map((c) => Number(c.assessor.toFixed(2))),
                 backgroundColor: cats.map((c, idx) => c.color || PACE_CHART_PALETTE[idx % PACE_CHART_PALETTE.length]),
                 borderRadius: 8,
-                barThickness: 20,
+                barThickness: cats.length > 5 ? 16 : 20,
               },
             ],
           },

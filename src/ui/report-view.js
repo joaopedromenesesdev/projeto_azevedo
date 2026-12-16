@@ -12,7 +12,6 @@ import {
   renderCategoryBarChart,
   renderCategoryDonutChart,
   renderPdfDonutLegendHtml,
-  renderRevenueWaterfallChart,
 } from './charts.js';
 import {
   escapeHtml,
@@ -138,7 +137,7 @@ export function renderReportView(state, options = {}) {
                   </td>
                   <td class="num">
                     <strong>${escapeHtml(formatCurrency(op.valor))}</strong>
-                    <span class="cell-sub">${escapeHtml(cat.rateLabel)} ${escapeHtml(formatPercent(op.taxa))} · BTG ${escapeHtml(formatPercent(op.appliedRates.btgTaxRate))}</span>
+                    <span class="cell-sub">${escapeHtml(cat.rateLabel)} ${escapeHtml(formatPercent(op.taxa, cat.categoryId === 'fundos' ? 4 : 2))}${op.roaAdmAnual ? ` · ROA ${escapeHtml(formatPercent(op.roaAdmAnual, 2))} a.a.` : ''} · BTG ${escapeHtml(formatPercent(op.appliedRates.btgTaxRate))}</span>
                   </td>
                   <td class="num">
                     <strong>${escapeHtml(formatCurrency(op.receitaBruta))}</strong>
@@ -247,18 +246,13 @@ export function renderReportView(state, options = {}) {
               <strong class="exec-kpi-value number-font">${escapeHtml(formatCurrency(report.kpis.receitaBruta))}</strong>
               <span class="exec-kpi-sub">Líquido Pace: ${escapeHtml(formatCurrency(report.kpis.liquidoPace))}</span>
             </div>
-            <div class="exec-kpi-item">
-              <span class="exec-kpi-label">CARGA TRIBUTÁRIA ESTIMADA</span>
-              <strong class="exec-kpi-value negative number-font">${escapeHtml(formatCurrency(report.kpis.cargaTributariaTotal))}</strong>
-              <span class="exec-kpi-sub">BTG ${escapeHtml(formatCurrency(report.kpis.impostosBtg))} · Pace ${escapeHtml(formatCurrency(report.kpis.impostosPace))}</span>
-            </div>
           </div>
         </div>
 
         <div class="ritmo-table-card">
           <div class="ritmo-card-heading">
             <h3>Resultado Acumulado por Categoria</h3>
-            <span>Espelho consolidado das 5 categorias oficiais</span>
+            <span>Espelho consolidado das ${report.consolidatedRows.length} categorias oficiais</span>
           </div>
           <div class="table-wrap-fit">
             <table class="report-table">
@@ -304,14 +298,10 @@ export function renderReportView(state, options = {}) {
         ${renderEditorialHeader('ANÁLISE GRÁFICA')}
 
         <div class="report-charts-section">
-          <div class="grid-2 report-charts-row">
+          <div class="report-charts-row">
             <div class="ritmo-chart-card chart-card">
               <h4 class="ritmo-chart-title">Comissão por Categoria</h4>
               ${renderCategoryBarChart(report.analytics.categories)}
-            </div>
-            <div class="ritmo-chart-card chart-card">
-              <h4 class="ritmo-chart-title">Decomposição da Receita Bruta</h4>
-              ${renderRevenueWaterfallChart(report.analytics.waterfall)}
             </div>
           </div>
 
@@ -352,7 +342,7 @@ export function renderReportView(state, options = {}) {
               <p class="semantic-card-sub">Alíquotas BTG (PIS + COFINS + ISS), repasses e splits ativos neste fechamento</p>
             </div>
             <div class="semantic-badges">
-              <span class="badge-pill-editorial">5 CATEGORIAS</span>
+              <span class="badge-pill-editorial">${report.appliedTaxReference.length} CATEGORIAS</span>
             </div>
           </div>
           <div class="table-wrap-fit">
@@ -501,18 +491,18 @@ export function renderPdfReportPages(state, notes = [], options = {}) {
     )
     .join('');
 
-  // Cards condicionais: categorias sem operações recebem display: none
+  // Cards condicionais paginados (máx. 12 linhas por folha A4 para nunca estourar altura/margens no PDF)
   const hasAnyOps = report.kpis.operacoes > 0;
-  const detailCardsHtml = report.categoryDetails
-    .map((cat) => {
-      const accentColor = DEFAULT_CATEGORY_RULES[cat.categoryId]?.color ?? '#0a1b37';
-      const hideStyle = cat.operations.length === 0 ? 'display:none;' : '';
-      return `
-      <div class="semantic-card pdf-semantic-card" style="border-left-color:${accentColor};${hideStyle}" data-cat-count="${cat.operations.length}">
+  const MAX_ROWS_PER_PDF_PAGE = 12;
+
+  function renderPdfDetailCardChunk(cat, opsSlice, { isFirstChunk, isLastChunk, partLabel = '' }) {
+    const accentColor = DEFAULT_CATEGORY_RULES[cat.categoryId]?.color ?? '#0a1b37';
+    return `
+      <div class="semantic-card pdf-semantic-card" style="border-left-color:${accentColor};" data-cat-count="${cat.operations.length}">
         <div class="semantic-card-header">
           <div>
-            <h4>${escapeHtml(cat.name)}</h4>
-            <p class="semantic-card-sub">Regras da categoria e alíquotas BTG aplicadas</p>
+            <h4>${escapeHtml(cat.name)}${partLabel ? ` <span style="font-weight:500;color:#64748b;font-size:11.5px;">${escapeHtml(partLabel)}</span>` : ''}</h4>
+            <p class="semantic-card-sub">${isFirstChunk ? 'Regras da categoria e alíquotas BTG aplicadas' : 'Continuação do detalhamento operacional'}</p>
           </div>
           <div class="semantic-badges">
             <span class="badge-pill-editorial">${cat.operations.length} OPERAÇ${cat.operations.length === 1 ? 'ÃO' : 'ÕES'}</span>
@@ -534,7 +524,7 @@ export function renderPdfReportPages(state, notes = [], options = {}) {
               </tr>
             </thead>
             <tbody>
-              ${cat.operations
+              ${opsSlice
                 .map(
                   (op) => `
                 <tr>
@@ -548,7 +538,7 @@ export function renderPdfReportPages(state, notes = [], options = {}) {
                   </td>
                   <td class="num">
                     <strong>${escapeHtml(formatCurrency(op.valor))}</strong>
-                    <span class="cell-sub">${escapeHtml(cat.rateLabel)} ${escapeHtml(formatPercent(op.taxa))}</span>
+                    <span class="cell-sub">${escapeHtml(cat.rateLabel)} ${escapeHtml(formatPercent(op.taxa, cat.categoryId === 'fundos' ? 4 : 2))}</span>
                   </td>
                   <td class="num">
                     <strong>${escapeHtml(formatCurrency(op.receitaBruta))}</strong>
@@ -567,17 +557,75 @@ export function renderPdfReportPages(state, notes = [], options = {}) {
             </tbody>
           </table>
         </div>
+        ${
+          isLastChunk
+            ? `
         <div class="semantic-summary-subbox pdf-subbox">
           <div class="subbox-item"><span>Volume</span><strong class="number-font">${escapeHtml(formatCurrency(cat.totals.valor))}</strong></div>
           <div class="subbox-item"><span>Receita Bruta</span><strong class="number-font">${escapeHtml(formatCurrency(cat.totals.receitaBruta))}</strong></div>
           <div class="subbox-item"><span>Impostos</span><strong class="number-font cell-tax">-${escapeHtml(formatCurrency(cat.totals.impostosBtg + cat.totals.impostosPace))}</strong></div>
           <div class="subbox-item"><span>Líquido Pace</span><strong class="number-font">${escapeHtml(formatCurrency(cat.totals.liquido))}</strong></div>
           <div class="subbox-item"><span>Assessor</span><strong class="number-font cell-assessor">${escapeHtml(formatCurrency(cat.totals.assessor))}</strong></div>
-        </div>
+        </div>`
+            : ''
+        }
       </div>
     `;
-    })
-    .join('');
+  }
+
+  const detailPages = [];
+  let currentPageHtml = [];
+  let currentPageRowCount = 0;
+
+  for (const cat of report.categoryDetails) {
+    if (cat.operations.length === 0) continue;
+    const totalChunks = Math.ceil(cat.operations.length / MAX_ROWS_PER_PDF_PAGE);
+    for (let chunkIdx = 0; chunkIdx < totalChunks; chunkIdx += 1) {
+      const slice = cat.operations.slice(
+        chunkIdx * MAX_ROWS_PER_PDF_PAGE,
+        (chunkIdx + 1) * MAX_ROWS_PER_PDF_PAGE,
+      );
+      const neededRows = slice.length + 2; // cabeçalho + subbox
+      if (currentPageHtml.length > 0 && currentPageRowCount + neededRows > MAX_ROWS_PER_PDF_PAGE + 2) {
+        detailPages.push(currentPageHtml.join(''));
+        currentPageHtml = [];
+        currentPageRowCount = 0;
+      }
+      currentPageHtml.push(
+        renderPdfDetailCardChunk(cat, slice, {
+          isFirstChunk: chunkIdx === 0,
+          isLastChunk: chunkIdx === totalChunks - 1,
+          partLabel: totalChunks > 1 ? `(Parte ${chunkIdx + 1}/${totalChunks})` : '',
+        }),
+      );
+      currentPageRowCount += neededRows;
+    }
+  }
+  if (currentPageHtml.length > 0) {
+    detailPages.push(currentPageHtml.join(''));
+  }
+
+  const detailPagesHtml =
+    detailPages.length === 0
+      ? `
+    <!-- PÁGINA 5: DETALHAMENTO OPERACIONAL (OCULTA NO MODO OFF) -->
+    <div class="pagina nova-pagina" data-pagina="5" data-ocultar-modo-off="true" style="display:none;">
+      ${renderPdfPageHeader('DETALHAMENTO OPERACIONAL')}
+      ${renderPdfPageNotesBlock(notes, 5)}
+      ${renderPdfPageFooter(report.header.assessor, report.header.periodo, emissionDate, 'Pág. 5')}
+    </div>`
+      : detailPages
+          .map(
+            (pageContent, idx) => `
+    <!-- PÁGINA 5${idx > 0 ? `.${idx + 1}` : ''}: DETALHAMENTO OPERACIONAL (OCULTA NO MODO OFF) -->
+    <div class="pagina nova-pagina" data-pagina="${idx === 0 ? '5' : `5-${idx + 1}`}" data-ocultar-modo-off="true" style="${hasAnyOps ? '' : 'display:none;'}">
+      ${renderPdfPageHeader(idx === 0 ? 'DETALHAMENTO OPERACIONAL' : 'DETALHAMENTO OPERACIONAL (CONT.)')}
+      ${pageContent}
+      ${idx === detailPages.length - 1 ? renderPdfPageNotesBlock(notes, 5) : ''}
+      ${renderPdfPageFooter(report.header.assessor, report.header.periodo, emissionDate, detailPages.length > 1 ? `Pág. 5.${idx + 1}` : 'Pág. 5')}
+    </div>`,
+          )
+          .join('');
 
   const annual = report.analytics.annualSeries;
   const registeredChipsHtml =
@@ -639,18 +687,13 @@ export function renderPdfReportPages(state, notes = [], options = {}) {
             <strong class="exec-kpi-value number-font">${escapeHtml(formatCurrency(report.kpis.receitaBruta))}</strong>
             <span class="exec-kpi-sub">Líquido Pace: ${escapeHtml(formatCurrency(report.kpis.liquidoPace))}</span>
           </div>
-          <div class="exec-kpi-item">
-            <span class="exec-kpi-label">CARGA TRIBUTÁRIA ESTIMADA</span>
-            <strong class="exec-kpi-value negative number-font">${escapeHtml(formatCurrency(report.kpis.cargaTributariaTotal))}</strong>
-            <span class="exec-kpi-sub">BTG ${escapeHtml(formatCurrency(report.kpis.impostosBtg))} · Pace ${escapeHtml(formatCurrency(report.kpis.impostosPace))}</span>
-          </div>
         </div>
       </div>
 
       <div class="ritmo-table-card pdf-table-card">
         <div class="ritmo-card-heading">
           <h3>Resultado Acumulado por Categoria</h3>
-          <span>Espelho consolidado das 5 categorias oficiais</span>
+          <span>Espelho consolidado das ${report.consolidatedRows.length} categorias oficiais</span>
         </div>
         <div class="table-wrap-fit">
           <table class="report-table pdf-compact-table">
@@ -702,13 +745,6 @@ export function renderPdfReportPages(state, notes = [], options = {}) {
           <div class="pdf-canvas-box">
             <canvas data-chart="category-bar" data-width="640" data-height="195" width="640" height="195" style="width:640px;height:195px;"></canvas>
             <div class="pdf-chart-empty" style="display:none;">Sem produção registrada ainda.</div>
-          </div>
-        </div>
-        <div class="ritmo-chart-card pdf-chart-card">
-          <h4 class="ritmo-chart-title">Decomposição da Receita Bruta</h4>
-          <div class="pdf-canvas-box">
-            <canvas data-chart="waterfall-bar" data-width="640" data-height="195" width="640" height="195" style="width:640px;height:195px;"></canvas>
-            <div class="pdf-chart-empty" style="display:none;">Sem receita bruta para decompor.</div>
           </div>
         </div>
       </div>
@@ -763,13 +799,7 @@ export function renderPdfReportPages(state, notes = [], options = {}) {
       ${renderPdfPageFooter(report.header.assessor, report.header.periodo, emissionDate, 'Pág. 4')}
     </div>
 
-    <!-- PÁGINA 5: DETALHAMENTO OPERACIONAL (OCULTA NO MODO OFF) -->
-    <div class="pagina nova-pagina" data-pagina="5" data-ocultar-modo-off="true" style="${hasAnyOps ? '' : 'display:none;'}">
-      ${renderPdfPageHeader('DETALHAMENTO OPERACIONAL')}
-      ${detailCardsHtml}
-      ${renderPdfPageNotesBlock(notes, 5)}
-      ${renderPdfPageFooter(report.header.assessor, report.header.periodo, emissionDate, 'Pág. 5')}
-    </div>
+    ${detailPagesHtml}
 
     <!-- PÁGINA 6: PARÂMETROS E TRIBUTAÇÃO (OCULTA NO MODO OFF) -->
     <div class="pagina nova-pagina" data-pagina="6" data-ocultar-modo-off="true">
@@ -782,7 +812,7 @@ export function renderPdfReportPages(state, notes = [], options = {}) {
             <p class="semantic-card-sub">Alíquotas BTG (PIS + COFINS + ISS), repasses e splits ativos neste fechamento</p>
           </div>
           <div class="semantic-badges">
-            <span class="badge-pill-editorial">5 CATEGORIAS</span>
+            <span class="badge-pill-editorial">${report.appliedTaxReference.length} CATEGORIAS</span>
           </div>
         </div>
         <div class="table-wrap-fit">

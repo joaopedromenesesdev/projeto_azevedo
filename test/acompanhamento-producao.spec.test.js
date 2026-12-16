@@ -434,10 +434,13 @@ test('AC-016: Montagem completa do relatório final executivo @spec:AC-016', () 
 
   assert.equal(report.header.assessor, 'João');
   assert.equal(report.header.periodo, 'Dezembro / 2026');
-  assert.equal(report.consolidatedRows.length, 5);
+  assert.equal(report.consolidatedRows.length, 6);
+  for (const id of ['rf_terceiros', 'rf_btg', 'renda_variavel', 'op_estruturadas', 'coe', 'fundos']) {
+    assert.ok(report.consolidatedRows.some((r) => r.categoryId === id));
+  }
   assertClose(report.totalRow.assessor, 4_681.352, 1e-9);
   assertClose(report.kpis.comissaoAssessor, 4_681.352, 1e-9);
-  assert.equal(report.appliedTaxReference.length, 5);
+  assert.equal(report.appliedTaxReference.length, 6);
   assert.equal(report.notices.spreadsheetNotice, SPREADSHEET_TAX_NOTICE);
   assert.equal(report.notices.btgFootnotes.length, 2);
 });

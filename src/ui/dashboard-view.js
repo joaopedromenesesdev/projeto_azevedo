@@ -65,7 +65,7 @@ export function renderDashboardView(consolidated, options = {}) {
         <div class="metric-info">
           <span class="kpi-label">Volume Financeiro Total</span>
           <span class="kpi-value valor-card number-font">${escapeHtml(formatCurrency(t.valor))}</span>
-          <span class="kpi-sub">${t.count} operaç${t.count === 1 ? 'ão' : 'ões'} nas 5 categorias</span>
+          <span class="kpi-sub">${t.count} operaç${t.count === 1 ? 'ão' : 'ões'} nas ${analytics.categories.length} categorias</span>
         </div>
       </div>
       <div class="metric-card kpi-card">

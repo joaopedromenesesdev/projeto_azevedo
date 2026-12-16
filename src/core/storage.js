@@ -26,6 +26,10 @@ const ALLOWED_OP_KEYS = new Set([
   'data',
   'valor',
   'taxa',
+  'roaAdmAnual',
+  'isin',
+  'liquidez',
+  'qtdCotistas',
 ]);
 const ALLOWED_RULE_KEYS = new Set([
   'id',
@@ -142,6 +146,14 @@ export function validatePersistedPayload(payload) {
       data: typeof op.data === 'string' ? op.data : '',
       valor: op.valor,
       taxa: op.taxa,
+      ...(op.roaAdmAnual !== undefined && op.roaAdmAnual !== null
+        ? { roaAdmAnual: op.roaAdmAnual }
+        : {}),
+      ...(typeof op.isin === 'string' && op.isin ? { isin: op.isin } : {}),
+      ...(typeof op.liquidez === 'string' && op.liquidez ? { liquidez: op.liquidez } : {}),
+      ...(op.qtdCotistas !== undefined && op.qtdCotistas !== null
+        ? { qtdCotistas: Math.trunc(op.qtdCotistas) }
+        : {}),
     });
   }
 

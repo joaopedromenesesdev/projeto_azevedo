@@ -26,9 +26,9 @@ test('calculator: aplica override explícito de alíquota BTG e soma margem Pace
   assert.ok(Math.abs(res.liquido - (res.assessor + res.margemPace)) < 1e-9);
 });
 
-test('calculator: consolidação vazia retorna zeros em todas as 5 categorias', () => {
+test('calculator: consolidação vazia retorna zeros em todas as 6 categorias', () => {
   const res = calculateConsolidatedResult([]);
-  assert.equal(res.categoryList.length, 5);
+  assert.equal(res.categoryList.length, 6);
   assert.equal(res.totals.assessor, 0);
   assert.equal(res.totals.count, 0);
 });

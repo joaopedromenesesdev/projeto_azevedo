@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "large": true,
+  "documentationContract": "onp-docs-v1",
+  "domains": [],
+  "clientRequest": "Adicionar um novo input para exportar/subir a planilha de Fundos do Power BI BTG e o sistema fazer o lançamento automático mensalizado (ROA ADM / 12), com repasse BTG 100%, imposto Pace 20%, input de % do assessor e sem atribuir resultado para fundos sem ROA.",
+  "review": {
+    "summary": "Revisados integralmente os documentos vigentes de acompanhamento-producao (prd.md, adr.md, design.md, spec.md, tasks.md, research.md) e a constituicao.md. A nova feature importacao-fundos impacta o domínio acompanhamento-producao ao expandir categories.js de 5 para 6 categorias (adicionando Fundos), integrando-a ao Resultado Consolidado, gráficos SVG/PDF e Relatório Final A4, substituindo parcialmente a restrição Q-002 anterior e preservando 100% intactas as regras e alíquotas das 5 categorias originais e os documentos originais de acompanhamento-producao.",
+    "reviewer": "Antigravity (sessão 174afe48-8255-45e1-b1f8-584094383fca)",
+    "conflicts": [
+      {
+        "id": "impacto:acompanhamento-producao",
+        "automatic": true,
+        "feature": "acompanhamento-producao",
+        "summary": "A mudança interfere no domínio da feature acompanhamento-producao.",
+        "files": [
+          "index.html",
+          "src/app.js",
+          "src/core/categories.js",
+          "src/core/exporter.js",
+          "src/core/storage.js",
+          "src/core/store.js",
+          "src/core/tax-catalog.js",
+          "src/ui/charts.js",
+          "src/ui/dashboard-view.js",
+          "src/ui/operations-view.js",
+          "src/ui/report-view.js",
+          "styles/main.css",
+          "styles/print.css",
+          "tests/analytics-report.test.js",
+          "tests/calculator.test.js"
+        ],
+        "domains": [],
+        "rule": ".spec/features/acompanhamento-producao/prd.md"
+      }
+    ],
+    "fingerprint": "2ae5131f7114f009879c1c05596a8c710de1673a1c48d49bbe8d7ecf58cb84dc",
+    "ownFingerprint": "8006bb7d1522899df60cac0c239c984d66bbb3f025ec5172ddd4750ffec8e918",
+    "reviewedAt": "2026-12-16T17:12:19.590Z",
+    "documents": [
+      ".spec/features/acompanhamento-producao/prd.md",
+      ".spec/features/acompanhamento-producao/adr.md",
+      ".spec/features/acompanhamento-producao/design.md",
+      ".spec/features/acompanhamento-producao/spec.md",
+      ".spec/features/acompanhamento-producao/tasks.md",
+      ".spec/features/acompanhamento-producao/research.md",
+      ".spec/features/importacao-fundos/prd.md",
+      ".spec/features/importacao-fundos/adr.md",
+      ".spec/features/importacao-fundos/design.md",
+      ".spec/features/importacao-fundos/spec.md",
+      ".spec/features/importacao-fundos/tasks.md",
+      ".spec/features/importacao-fundos/research.md",
+      ".spec/constituicao.md",
+      "onpspec.config.json"
+    ]
+  },
+  "decisions": [
+    {
+      "conflictId": "impacto:acompanhamento-producao",
+      "choice": "prosseguir",
+      "answer": "Autorização explícita já dada por mim para impacto em domínio anterior: autorizo incluir a 6ª categoria Fundos em categories.js, no Resultado Consolidado, nos gráficos e no Relatório Final, preservando intactas as regras das 5 categorias originais.",
+      "source": "Solicitação explícita do cliente no chat (2026-12-16, sessão 174afe48-8255-45e1-b1f8-584094383fca)",
+      "fingerprint": "e83bfced54add1ed9379c43858d1ce57acc6a02161acddbdc8d49772c61c772c",
+      "ownFingerprint": "21effd84459bd4fac3b1a24d89b8f04d6dec270f192c35af9259d6dc98bfe7dc",
+      "conflictFingerprint": "27e271039d9ebab53d025a1818fb7d03d210fc0f8c07715acaad5eb52d3a8d85",
+      "answeredAt": "2026-12-16T17:06:46.496Z"
+    },
+    {
+      "conflictId": "impacto:acompanhamento-producao",
+      "choice": "prosseguir",
+      "answer": "Autorização explícita já dada por mim para impacto em domínio anterior: autorizo incluir a 6ª categoria Fundos em categories.js, no Resultado Consolidado, nos gráficos e no Relatório Final, preservando intactas as regras das 5 categorias originais.",
+      "source": "Solicitação explícita do cliente no chat (2026-12-16, sessão 174afe48-8255-45e1-b1f8-584094383fca)",
+      "fingerprint": "2ae5131f7114f009879c1c05596a8c710de1673a1c48d49bbe8d7ecf58cb84dc",
+      "ownFingerprint": "8006bb7d1522899df60cac0c239c984d66bbb3f025ec5172ddd4750ffec8e918",
+      "conflictFingerprint": "27e271039d9ebab53d025a1818fb7d03d210fc0f8c07715acaad5eb52d3a8d85",
+      "answeredAt": "2026-12-16T17:12:19.774Z"
+    }
+  ]
+}

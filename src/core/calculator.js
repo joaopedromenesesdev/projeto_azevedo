@@ -56,6 +56,16 @@ export function validateOperationInput(input) {
     assertFiniteRate(input.btgTaxRateOverride, 'btgTaxRateOverride', 'Alíquota BTG');
   }
 
+  if (input.roaAdmAnual !== undefined && input.roaAdmAnual !== null) {
+    assertFiniteRate(input.roaAdmAnual, 'roaAdmAnual', 'ROA ADM anual');
+  }
+
+  if (input.qtdCotistas !== undefined && input.qtdCotistas !== null) {
+    if (typeof input.qtdCotistas !== 'number' || !Number.isFinite(input.qtdCotistas) || input.qtdCotistas < 0) {
+      throw new ValidationError('Quantidade de cotistas inválida.', 'qtdCotistas', 'INVALID_COTISTAS');
+    }
+  }
+
   return true;
 }
 
@@ -159,6 +169,14 @@ export function calculateOperation(input, customRules = null) {
     data: input.data ?? '',
     valor: input.valor,
     taxa: input.taxa,
+    ...(input.roaAdmAnual !== undefined && input.roaAdmAnual !== null
+      ? { roaAdmAnual: input.roaAdmAnual }
+      : {}),
+    ...(input.isin ? { isin: String(input.isin) } : {}),
+    ...(input.liquidez ? { liquidez: String(input.liquidez) } : {}),
+    ...(input.qtdCotistas !== undefined && input.qtdCotistas !== null
+      ? { qtdCotistas: input.qtdCotistas }
+      : {}),
     receitaBruta,
     impostosBtg,
     receitaAposBtg,

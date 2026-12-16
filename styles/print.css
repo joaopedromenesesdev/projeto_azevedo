@@ -171,7 +171,7 @@
 
   .exec-kpi-grid {
     display: grid !important;
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 10px !important;
   }
 
@@ -211,7 +211,7 @@
 
   .report-charts-row {
     display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-columns: 1fr !important;
     gap: 10px !important;
     margin-bottom: 12px !important;
     break-inside: avoid !important;
@@ -251,6 +251,16 @@
   }
 
   .report-detail-block {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .report-detail-block .semantic-card-header {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .report-detail-block .semantic-summary-subbox {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
@@ -278,7 +288,7 @@
   }
 
   .chart-svg-bars {
-    max-height: 170px !important;
+    max-height: 205px !important;
   }
 
   .chart-svg-line {

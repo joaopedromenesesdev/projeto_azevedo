@@ -36,9 +36,9 @@ test('analytics-report: ranking ordena clientes por maior comissão', () => {
   assert.ok(barSvg.includes('viewBox="0 0 556'));
 });
 
-test('analytics-report: relatório vazio mantém 5 categorias e notas obrigatórias', () => {
+test('analytics-report: relatório vazio mantém 6 categorias e notas obrigatórias', () => {
   const report = buildExecutiveReport({ operations: [] });
-  assert.equal(report.consolidatedRows.length, 5);
+  assert.equal(report.consolidatedRows.length, 6);
   assert.equal(report.kpis.comissaoAssessor, 0);
   assert.equal(report.kpis.taxaEfetivaAssessorSobreBruta, 0);
   assert.equal(report.notices.btgFootnotes.length, 2);
@@ -51,7 +51,7 @@ test('analytics-report: relatório usa 6 colunas consolidadas, 7 no detalhamento
   const dashHtml = renderDashboardView(store.getConsolidated());
   const reportHtml = renderReportView(store.getState());
   const reportHtmlNoCover = renderReportView(store.getState(), { includeCover: false });
-  assert.ok(dashHtml.includes('2 operações nas 5 categorias'));
+  assert.ok(dashHtml.includes('2 operações nas 6 categorias'));
   assert.ok(reportHtml.includes('2 operações registradas'));
   assert.ok(reportHtml.includes('1 OPERAÇÃO'));
   assert.ok(!dashHtml.includes('operaçãoões') && !dashHtml.includes('operaçoões'));
@@ -107,6 +107,8 @@ test('analytics-report: relatório usa 6 colunas consolidadas, 7 no detalhamento
   assert.ok(reportHtml.includes('Evolução Anual Mês a Mês'));
   assert.ok(reportHtml.includes('id="btn_visualizar_relatorio_on"'));
   assert.ok(reportHtml.includes('id="btn_visualizar_relatorio_off"'));
+  assert.ok(!reportHtml.includes('CARGA TRIBUTÁRIA ESTIMADA'));
+  assert.ok(!reportHtml.includes('Decomposição da Receita Bruta'));
 });
 
 test('analytics-report: sistema clonado de Preview Modal e Download PDF folha a folha (html2canvas + jsPDF + Chart.js)', () => {
@@ -143,7 +145,9 @@ test('analytics-report: sistema clonado de Preview Modal e Download PDF folha a 
   assert.ok(pdfPagesHtml.includes('class="container-notas-pagina" data-pagina="2"'));
   assert.ok(pdfPagesHtml.includes('class="btn-add-nota-pagina no-print"'));
   assert.ok(pdfPagesHtml.includes('data-chart="category-bar" data-width="640" data-height="195"'));
-  assert.ok(pdfPagesHtml.includes('data-chart="waterfall-bar" data-width="640" data-height="195"'));
+  assert.ok(!pdfPagesHtml.includes('data-chart="waterfall-bar"'));
+  assert.ok(!pdfPagesHtml.includes('CARGA TRIBUTÁRIA ESTIMADA'));
+  assert.ok(!pdfPagesHtml.includes('Decomposição da Receita Bruta'));
   assert.ok(pdfPagesHtml.includes('data-chart="category-donut" data-width="200" data-height="200"'));
   assert.ok(pdfPagesHtml.includes('data-chart="annual-line" data-width="640" data-height="320"'));
   assert.ok(pdfPagesHtml.includes('class="pdf-chart-legend-col"'));

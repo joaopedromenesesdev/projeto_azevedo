@@ -91,6 +91,16 @@ export function createProductionStore(initialState = null) {
             data: typeof op.data === 'string' ? op.data : '',
             valor: Number(op.valor),
             taxa: Number(op.taxa),
+            ...(op.roaAdmAnual !== undefined && op.roaAdmAnual !== null
+              ? { roaAdmAnual: Number(op.roaAdmAnual) }
+              : {}),
+            ...(typeof op.isin === 'string' && op.isin.trim() ? { isin: op.isin.trim() } : {}),
+            ...(typeof op.liquidez === 'string' && op.liquidez.trim()
+              ? { liquidez: op.liquidez.trim() }
+              : {}),
+            ...(op.qtdCotistas !== undefined && op.qtdCotistas !== null
+              ? { qtdCotistas: Math.trunc(Number(op.qtdCotistas)) }
+              : {}),
           };
           validateOperationInput(normalizedOp);
           return normalizedOp;
@@ -192,10 +202,10 @@ export function createProductionStore(initialState = null) {
     return getMetadata();
   }
 
-  function addOperation(opInput) {
+  function buildNormalizedOperation(opInput, forcedCategoryId = null) {
     const candidate = {
       id: opInput.id || generateId('op'),
-      categoryId: opInput.categoryId,
+      categoryId: forcedCategoryId ?? opInput.categoryId,
       cliente: typeof opInput.cliente === 'string' ? opInput.cliente.trim() : '',
       produto: typeof opInput.produto === 'string' ? opInput.produto.trim() : '',
       taxCatalogId: opInput.taxCatalogId ?? null,
@@ -207,14 +217,69 @@ export function createProductionStore(initialState = null) {
       data: typeof opInput.data === 'string' ? opInput.data.trim() : '',
       valor: Number(opInput.valor),
       taxa: Number(opInput.taxa),
+      ...(opInput.roaAdmAnual !== undefined && opInput.roaAdmAnual !== null
+        ? { roaAdmAnual: Number(opInput.roaAdmAnual) }
+        : {}),
+      ...(typeof opInput.isin === 'string' && opInput.isin.trim()
+        ? { isin: opInput.isin.trim() }
+        : {}),
+      ...(typeof opInput.liquidez === 'string' && opInput.liquidez.trim()
+        ? { liquidez: opInput.liquidez.trim() }
+        : {}),
+      ...(opInput.qtdCotistas !== undefined && opInput.qtdCotistas !== null
+        ? { qtdCotistas: Math.trunc(Number(opInput.qtdCotistas)) }
+        : {}),
     };
     validateOperationInput(candidate);
+    return candidate;
+  }
+
+  function addOperation(opInput) {
+    const candidate = buildNormalizedOperation(opInput);
     state = {
       ...state,
       operations: [...state.operations, candidate],
     };
     notify();
     return { ...candidate };
+  }
+
+  /**
+   * Importa um lote de operações em uma categoria de forma atômica (AC-025).
+   * - mode === 'replace': substitui apenas os lançamentos anteriores da categoria, preservando as demais.
+   * - mode === 'append': acrescenta os novos lançamentos mantendo os anteriores.
+   */
+  function importCategoryOperations(categoryId, ops = [], { mode = 'replace' } = {}) {
+    if (!CATEGORY_IDS.includes(categoryId)) {
+      throw new ValidationError(`Categoria inválida: "${categoryId}".`, 'categoryId', 'INVALID_CATEGORY');
+    }
+    if (!Array.isArray(ops)) {
+      throw new ValidationError('Lista de operações para importação inválida.', 'operations', 'INVALID_INPUT');
+    }
+    if (mode !== 'replace' && mode !== 'append') {
+      throw new ValidationError(`Modo de importação inválido: "${mode}".`, 'mode', 'INVALID_MODE');
+    }
+
+    const validatedBatch = ops.map((item) => buildNormalizedOperation(item, categoryId));
+    const previousInCategory = state.operations.filter((op) => op.categoryId === categoryId).length;
+    const baseOperations =
+      mode === 'replace'
+        ? state.operations.filter((op) => op.categoryId !== categoryId)
+        : state.operations;
+
+    state = {
+      ...state,
+      operations: [...baseOperations, ...validatedBatch],
+    };
+    notify();
+
+    return {
+      mode,
+      categoryId,
+      importedCount: validatedBatch.length,
+      replacedCount: mode === 'replace' ? previousInCategory : 0,
+      operations: validatedBatch.map((op) => ({ ...op })),
+    };
   }
 
   function updateOperation(id, patch = {}) {
@@ -450,6 +515,7 @@ export function createProductionStore(initialState = null) {
     getMetadata,
     setMetadata,
     addOperation,
+    importCategoryOperations,
     updateOperation,
     duplicateOperation,
     removeOperation,

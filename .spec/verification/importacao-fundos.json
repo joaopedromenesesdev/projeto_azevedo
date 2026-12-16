@@ -1,0 +1,52 @@
+{
+  "feature": "importacao-fundos",
+  "timestamp": "2026-12-16T17:12:29.987Z",
+  "gitRev": "d99408f",
+  "command": "node --test --test-reporter=tap \"test/*.test.js\" \"tests/*.test.js\"",
+  "reporter": "tap",
+  "exitCode": 0,
+  "testsParsed": 45,
+  "results": {
+    "AC-019": {
+      "status": "pass",
+      "testName": "AC-019: Nova categoria Fundos com parâmetros padrão oficiais e preservação das 5 categorias originais @spec:AC-019",
+      "method": "tap"
+    },
+    "AC-020": {
+      "status": "pass",
+      "testName": "AC-020: Cálculo mensalizado exato de fundo importado (ABS HIDRA FIC FM PCO) @spec:AC-020",
+      "method": "tap"
+    },
+    "AC-021": {
+      "status": "pass",
+      "testName": "AC-021: Input numérico direto de % do Assessor recalcula preview e lançamentos de Fundos em tempo real @spec:AC-021",
+      "method": "tap"
+    },
+    "AC-022": {
+      "status": "pass",
+      "testName": "AC-022: Parsing RFC 4180 do CSV real do Power BI descarta linha de TOTAL, vazias e rodapé multilinhas @spec:AC-022",
+      "method": "tap"
+    },
+    "AC-023": {
+      "status": "pass",
+      "testName": "AC-023: Fundos sem ROA não recebem atribuição de resultado e os 21 fundos com ROA > 0 consolidam exatamente @spec:AC-023",
+      "method": "tap"
+    },
+    "AC-024": {
+      "status": "pass",
+      "testName": "AC-024: Proteção cibernética, validação defensiva, escapeHtml e neutralizeCsvFormula @spec:AC-024",
+      "method": "tap"
+    },
+    "AC-025": {
+      "status": "pass",
+      "testName": "AC-025: Lançamento automático em lote com substituir ou acrescentar sem duplicação acidental e persistência @spec:AC-025",
+      "method": "tap"
+    },
+    "AC-026": {
+      "status": "pass",
+      "testName": "AC-026: Integração completa de Fundos no Resultado Consolidado, Gráficos SVG e Relatório Final A4 @spec:AC-026",
+      "method": "tap"
+    }
+  },
+  "principles": {}
+}

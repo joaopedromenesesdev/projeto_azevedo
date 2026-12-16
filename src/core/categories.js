@@ -1,5 +1,6 @@
 /**
- * Definição oficial das 5 categorias da planilha "Acompanhamento de Produção -  João.xlsx".
+ * Definição oficial das 6 categorias do sistema (5 categorias da planilha
+ * "Acompanhamento de Produção -  João.xlsx" + 6ª categoria "Fundos" autorizada via ADR-002).
  * Módulo ES puro (sem dependência de DOM).
  */
 
@@ -11,6 +12,7 @@ export const CATEGORY_IDS = Object.freeze([
   'renda_variavel',
   'op_estruturadas',
   'coe',
+  'fundos',
 ]);
 
 export const DEFAULT_CATEGORY_RULES = Object.freeze({
@@ -73,6 +75,18 @@ export const DEFAULT_CATEGORY_RULES = Object.freeze({
     advisorSplitRate: 0.6,
     defaultTaxCatalogId: 'btg-rf-coe',
     color: '#8B5CF6',
+  }),
+  fundos: Object.freeze({
+    id: 'fundos',
+    name: 'Fundos',
+    shortName: 'Fundos',
+    rateLabel: 'ROA Mensal (ROA/12)',
+    btgTaxRate: 0.0665,
+    btgRepasseRate: 1.0,
+    paceTaxRate: 0.2,
+    advisorSplitRate: 0.5,
+    defaultTaxCatalogId: 'btg-fundos-adm',
+    color: '#06B6D4',
   }),
 });
 
