@@ -19,6 +19,7 @@ import {
   MAX_FUNDS_CSV_BYTES,
   buildFundsImportPreview,
   parsePowerBiFundsCsv,
+  parsePowerBiFundsFile,
 } from './core/funds-csv-importer.js';
 import { getTaxItemById } from './core/tax-catalog.js';
 import { buildExecutiveReport } from './core/report-model.js';
@@ -560,28 +561,54 @@ function initApp() {
     });
   }
 
+  function applyParsedFundsResult(parsed, sourceName) {
+    fundsImportState.fileName = sourceName;
+    fundsImportState.parsedCsv = parsed;
+    fundsImportState.error = '';
+    recomputeFundsPreview();
+    selectedCategoryId = 'fundos';
+    render();
+    const s = parsed.stats;
+    showAlert(
+      'info',
+      `Prévia pronta (${s.totalFundsRead} fundos lidos): ${s.eligibleCount} com ROA geram resultado, ${s.skippedNoRoaCount} sem ROA ignorados e ${s.totalRowsIgnored} linha(s) de total descartada(s).`,
+    );
+  }
+
+  function handleFundsImportError(err, fallbackMsg = 'Falha ao processar a planilha de Fundos.') {
+    const msg = err instanceof Error ? err.message : fallbackMsg;
+    fundsImportState.parsedCsv = null;
+    fundsImportState.preview = null;
+    fundsImportState.error = msg;
+    render();
+    showAlert('error', msg);
+  }
+
   function handleFundsCsvText(csvText, sourceName) {
     clearAlert();
     try {
       const parsed = parsePowerBiFundsCsv(csvText);
-      fundsImportState.fileName = sourceName;
-      fundsImportState.parsedCsv = parsed;
-      fundsImportState.error = '';
-      recomputeFundsPreview();
-      selectedCategoryId = 'fundos';
-      render();
-      const s = parsed.stats;
-      showAlert(
-        'info',
-        `Prévia pronta (${s.totalFundsRead} fundos lidos): ${s.eligibleCount} com ROA geram resultado, ${s.skippedNoRoaCount} sem ROA ignorados e ${s.totalRowsIgnored} linha(s) de total descartada(s).`,
-      );
+      applyParsedFundsResult(parsed, sourceName);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Falha ao processar o CSV de Fundos.';
-      fundsImportState.parsedCsv = null;
-      fundsImportState.preview = null;
-      fundsImportState.error = msg;
-      render();
-      showAlert('error', msg);
+      handleFundsImportError(err, 'Falha ao processar o CSV de Fundos.');
+    }
+  }
+
+  async function handleFundsUploadedFile(file) {
+    clearAlert();
+    if (file.size > MAX_FUNDS_CSV_BYTES) {
+      handleFundsImportError(
+        new Error(
+          `Arquivo excede o limite máximo permitido (${Math.round(MAX_FUNDS_CSV_BYTES / (1024 * 1024))} MB).`,
+        ),
+      );
+      return;
+    }
+    try {
+      const parsed = await parsePowerBiFundsFile(file, { fileName: file.name });
+      applyParsedFundsResult(parsed, file.name);
+    } catch (err) {
+      handleFundsImportError(err, 'Não foi possível ler a planilha de Fundos (.xlsx ou .csv).');
     }
   }
 
@@ -924,24 +951,7 @@ function initApp() {
       const file = e.target.files?.[0];
       e.target.value = '';
       if (!file) return;
-      if (file.size > MAX_FUNDS_CSV_BYTES) {
-        const msg = `Arquivo CSV excede o limite máximo permitido (${Math.round(MAX_FUNDS_CSV_BYTES / (1024 * 1024))} MB).`;
-        fundsImportState.error = msg;
-        fundsImportState.parsedCsv = null;
-        fundsImportState.preview = null;
-        render();
-        showAlert('error', msg);
-        return;
-      }
-      try {
-        const text = await file.text();
-        handleFundsCsvText(text, file.name);
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Não foi possível ler o arquivo CSV.';
-        fundsImportState.error = msg;
-        render();
-        showAlert('error', msg);
-      }
+      await handleFundsUploadedFile(file);
     });
 
     document.getElementById('btn-toggle-paste-csv')?.addEventListener('click', () => {

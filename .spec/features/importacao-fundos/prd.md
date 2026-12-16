@@ -45,7 +45,7 @@
 |---|---|---|---|
 | Nova 6ª categoria `Fundos` com parâmetros oficiais (BTG `6,65%`, Repasse `100%`, Pace `20%`, Split configurável) | "repasse BTG 100%, imposto Pace 20%, input de % do assessor" + `Tributação por Produto.pdf` (Fundos RJ `6,65%`) | P0 (Obrigatório) | AC-019, AC-020 |
 | Input numérico direto de `% do Assessor` com recálculo instantâneo do preview e dos lançamentos de Fundos | "input de % do assessor" (além de ajustável em `Parâmetros`) | P0 (Obrigatório) | AC-021 |
-| Parser RFC 4180 puro e seguro para CSV do Power BI (BOM UTF-8, vírgula, ponto decimal, aspas multilinhas, filtros obrigatórios) | "exportar/subir a planilha de Fundos do Power BI BTG" + descarte de TOTAL, linhas vazias e rodapé `"Filtros aplicados:..."` | P0 (Obrigatório) | AC-022, AC-024 |
+| Parser RFC 4180 (`.csv`) e leitor nativo Excel (`.xlsx`) puros e seguros para Power BI | "exportar/subir a planilha de Fundos do Power BI BTG" + pedido do cliente para importar arquivos em Excel (`.xlsx`) também | P0 (Obrigatório) | AC-022, AC-024, AC-027 |
 | Cálculo mensalizado (`ROA ADM / 12`) e exclusão de resultado para fundos sem ROA (`ROA` em branco ou `<= 0`) | "lançamento automático mensalizado (ROA ADM / 12)" + "sem atribuir resultado para fundos sem ROA" | P0 (Obrigatório) | AC-020, AC-023 |
 | Card destacado de importação na aba `Lançamentos` com upload `.csv`, colar CSV, resumo de pré-visualização e substituição/acréscimo seguro | "novo input para exportar/subir a planilha de Fundos" + evitar duplicação acidental | P0 (Obrigatório) | AC-025 |
 | Integração de `Fundos` no `Resultado Consolidado`, gráficos SVG/PDF e `Relatório Final` A4 Retrato | Autorização explícita do cliente para inclusão da 6ª categoria no consolidado, gráficos e relatório | P0 (Obrigatório) | AC-026 |
@@ -55,13 +55,13 @@
 ### No escopo
 
 - Inclusão da 6ª categoria **`Fundos`** (`id: 'fundos'`) em `src/core/categories.js` com defaults: `Impostos BTG = 6,65%`, `Repasse BTG = 100%`, `Impostos Pace = 20%`, `Split Assessor = 50%` (ajustável diretamente via input numérico na importação e na aba `Parâmetros`).
-- Novo módulo puro `src/core/funds-csv-importer.js` (RFC 4180, zero dependências externas, testável em Node e navegador) com parser, filtros estruturais, validações de segurança e gerador de lançamentos mensalizados.
-- Card dedicado **"Importar Planilha de Fundos (Power BI)"** na aba `Lançamentos` com upload `.csv`, opção secundária de colar texto CSV, input numérico direto de `% do Assessor` (`0%` a `100%`), resumo detalhado de pré-visualização e ação **Lançar Automaticamente** com escolha explícita entre **Substituir lançamentos anteriores de Fundos** (padrão seguro anti-duplicação) e **Acrescentar aos existentes**.
+- Novo módulo puro `src/core/funds-csv-importer.js` (RFC 4180) + `src/core/xlsx-reader.js` (leitor OOXML `.xlsx` nativo via `DecompressionStream('deflate-raw')`, zero dependências externas, testável em Node e navegador) com filtros estruturais, validações de segurança (anti-ZIP bomb e anti-XXE) e gerador de lançamentos mensalizados.
+- Card dedicado **"Importar Planilha de Fundos (Power BI)"** na aba `Lançamentos` com upload `.xlsx` (Excel) e `.csv`, opção secundária de colar texto CSV, input numérico direto de `% do Assessor` (`0%` a `100%`), resumo detalhado de pré-visualização e ação **Lançar Automaticamente** com escolha explícita entre **Substituir lançamentos anteriores de Fundos** (padrão seguro anti-duplicação) e **Acrescentar aos existentes**.
 - Atualização do `Resultado Consolidado`, gráficos SVG/Chart.js e `Relatório Final` (HTML + PDF A4 Retrato) para exibir perfeitamente as 6 categorias.
 
 ### Fora de escopo
 
-- Leitura direta de binários `.xlsx` ou integração via API/OAuth com o Power BI Service do BTG.
+- Leitura de binários legados `.xls` (BIFF8) ou integração via API/OAuth com o Power BI Service do BTG.
 - Cálculo de taxa de performance (`ROA PERF`) sobre fundos — esta entrega mensaliza exclusivamente o `ROA ADM / 12` conforme especificado pelo cliente.
 - Alteração das alíquotas, repasses ou splits padrão das 5 categorias originais da planilha (`Renda Fixa Terceiros`, `Renda Fixa BTG`, `Renda Variável`, `Operações Estruturadas` e `COE`).
 - Edição dos documentos originais de `.spec/features/acompanhamento-producao/`.
@@ -97,4 +97,4 @@ Todas as regras de negócio, a fórmula mensalizada e a autorização para impac
 | Item | Regra / Decisão | Resposta literal do cliente | Origem | Data |
 |---|---|---|---|---|
 | Q-007 (Impacto em `acompanhamento-producao` — Q-002 anterior) | Incluir 6ª categoria `Fundos` em `categories.js`, Consolidado, Gráficos e Relatório Final preservando as 5 categorias originais | `Autorização explícita já dada por mim para impacto em domínio anterior: autorizo incluir a 6ª categoria Fundos em categories.js, no Resultado Consolidado, nos gráficos e no Relatório Final, preservando intactas as regras das 5 categorias originais.` | Solicitação direta do cliente no chat | 2026-12-16 |
-| Fórmula e parâmetros de `Fundos` | `ROA ADM / 12`, BTG `6,65%`, Repasse `100%`, Pace `20%`, Split configurável (prova com `50%`), sem resultado para fundos sem ROA | `fazer o lançamento automático mensalizado (ROA ADM / 12), com repasse BTG 100%, imposto Pace 20%, input de % do assessor e sem atribuir resultado para fundos sem ROA` | Solicitação direta do cliente no chat | 2026-12-16 |
+| Suporte a arquivos Excel (`.xlsx`) além de `.csv` | Permitir upload direto da planilha `.xlsx` exportada do Power BI BTG no mesmo input | `tem como mudarmos o formato de arquivo importado pelo assessor para deixar que ele importe arquivos em EXCEL também` | Solicitação direta do cliente no chat | 2026-12-16 |

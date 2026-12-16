@@ -1,11 +1,11 @@
 {
   "feature": "acompanhamento-producao",
-  "timestamp": "2026-12-16T17:12:31.127Z",
-  "gitRev": "d99408f",
+  "timestamp": "2026-12-16T17:49:45.259Z",
+  "gitRev": "99c2742",
   "command": "node --test --test-reporter=tap \"test/*.test.js\" \"tests/*.test.js\"",
   "reporter": "tap",
   "exitCode": 0,
-  "testsParsed": 45,
+  "testsParsed": 46,
   "results": {
     "AC-001": {
       "status": "pass",

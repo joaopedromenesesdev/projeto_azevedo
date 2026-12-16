@@ -17,7 +17,9 @@ import { getTaxItemsForCategory } from '../src/core/tax-catalog.js';
 import {
   buildFundsImportPreview,
   importFundsFromCsvText,
+  importFundsFromXlsxBuffer,
   parsePowerBiFundsCsv,
+  parsePowerBiFundsFile,
   parseRfc4180Csv,
 } from '../src/core/funds-csv-importer.js';
 import { createProductionStore } from '../src/core/store.js';
@@ -438,4 +440,60 @@ test('AC-026: Integração completa de Fundos no Resultado Consolidado, Gráfico
   assert.ok(pdfHtml.includes('data-pagina="5" data-ocultar-modo-off="true"'));
   assert.ok(pdfHtml.includes('data-pagina="5-2" data-ocultar-modo-off="true"'));
   assert.ok(pdfHtml.includes('data-pagina="6" data-ocultar-modo-off="true"'));
+});
+
+// US-009 — Importação nativa de planilhas Excel (.xlsx) do Power BI com paridade exata e segurança
+test('AC-027: Importação nativa de planilhas Excel (.xlsx) do Power BI com paridade exata e segurança @spec:AC-027', async () => {
+  const realXlsxBuffer = readFileSync(
+    new URL('../Base de Fundos Assessor (admin).xlsx', import.meta.url),
+  );
+
+  // 1. Paridade 100% exata entre o arquivo real .xlsx e o .csv do Power BI
+  const csvPreview = importFundsFromCsvText(REAL_POWERBI_CSV, { advisorSplitRate: 0.5 });
+  const xlsxPreview = await importFundsFromXlsxBuffer(realXlsxBuffer, { advisorSplitRate: 0.5 });
+
+  assert.equal(xlsxPreview.stats.totalFundsRead, 34);
+  assert.equal(xlsxPreview.stats.eligibleCount, 21);
+  assert.equal(xlsxPreview.stats.skippedNoRoaCount, 13);
+  assert.equal(xlsxPreview.stats.totalRowsIgnored, 1);
+  assert.equal(xlsxPreview.stats.filterRowsIgnored, 1);
+  assertClose(xlsxPreview.stats.totalRowValor, 11_071_516.78, 1e-4, 'Total descartado no .xlsx');
+  assertClose(xlsxPreview.totals.receitaBruta, csvPreview.totals.receitaBruta, 1e-9, 'Paridade Bruto XLSX vs CSV');
+  assertClose(xlsxPreview.totals.liquido, csvPreview.totals.liquido, 1e-9, 'Paridade Líquido XLSX vs CSV');
+  assertClose(xlsxPreview.totals.assessor, csvPreview.totals.assessor, 1e-9, 'Paridade Assessor XLSX vs CSV');
+
+  // Caso unitário ABS HIDRA FIC FM PCO direto do Excel .xlsx
+  const absItem = xlsxPreview.items.find((i) => i.fund.fundo === 'ABS HIDRA FIC FM PCO');
+  assert.ok(absItem);
+  assertClose(absItem.calc.receitaBruta, 6.480315, 1e-9);
+  assertClose(absItem.calc.liquido, 4.839499242, 1e-9);
+  assertClose(absItem.calc.assessor, 2.419749621, 1e-9);
+
+  // 2. Detecção automática por parsePowerBiFundsFile (tanto .xlsx quanto .csv)
+  const parsedFromAutoXlsx = await parsePowerBiFundsFile(realXlsxBuffer, {
+    fileName: 'Base de Fundos Assessor (admin).xlsx',
+  });
+  assert.equal(parsedFromAutoXlsx.stats.eligibleCount, 21);
+
+  // 3. Rejeição segura de .xls legado, .xlsx corrompido e excesso de tamanho
+  await assert.rejects(
+    () => parsePowerBiFundsFile(realXlsxBuffer, { fileName: 'legado.xls' }),
+    (err) => err instanceof ValidationError && err.code === 'LEGACY_XLS_UNSUPPORTED',
+  );
+  await assert.rejects(
+    () => importFundsFromXlsxBuffer(new Uint8Array([1, 2, 3, 4, 5])),
+    (err) => err instanceof ValidationError && err.code === 'INVALID_XLSX_SIGNATURE',
+  );
+  await assert.rejects(
+    () => importFundsFromXlsxBuffer(realXlsxBuffer, { maxBytes: 100 }),
+    (err) => err instanceof ValidationError && err.code === 'XLSX_TOO_LARGE',
+  );
+
+  // 4. UI do card aceita .xlsx e .csv no input file
+  const cardHtml = renderFundsImportCard({
+    fundRule: DEFAULT_CATEGORY_RULES.fundos,
+    fundsImportState: { preview: xlsxPreview },
+  });
+  assert.ok(cardHtml.includes('accept=".xlsx,.csv'));
+  assert.ok(cardHtml.includes('Escolher arquivo .XLSX ou .CSV'));
 });

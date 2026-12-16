@@ -34,9 +34,9 @@
         "rule": ".spec/features/acompanhamento-producao/prd.md"
       }
     ],
-    "fingerprint": "2ae5131f7114f009879c1c05596a8c710de1673a1c48d49bbe8d7ecf58cb84dc",
-    "ownFingerprint": "8006bb7d1522899df60cac0c239c984d66bbb3f025ec5172ddd4750ffec8e918",
-    "reviewedAt": "2026-12-16T17:12:19.590Z",
+    "fingerprint": "7c0a6b3d40d9f7a5af905381ee239660f93f7f5cecf09655d762972644597b2b",
+    "ownFingerprint": "49efeec2964809a939fad7e4184b3c8b0e91a517f187da11c7905b40a80baa9f",
+    "reviewedAt": "2026-12-16T17:49:42.288Z",
     "documents": [
       ".spec/features/acompanhamento-producao/prd.md",
       ".spec/features/acompanhamento-producao/adr.md",
@@ -74,6 +74,16 @@
       "ownFingerprint": "8006bb7d1522899df60cac0c239c984d66bbb3f025ec5172ddd4750ffec8e918",
       "conflictFingerprint": "27e271039d9ebab53d025a1818fb7d03d210fc0f8c07715acaad5eb52d3a8d85",
       "answeredAt": "2026-12-16T17:12:19.774Z"
+    },
+    {
+      "conflictId": "impacto:acompanhamento-producao",
+      "choice": "prosseguir",
+      "answer": "Autorização explícita já dada por mim para impacto em domínio anterior: autorizo incluir a 6ª categoria Fundos em categories.js, no Resultado Consolidado, nos gráficos e no Relatório Final, preservando intactas as regras das 5 categorias originais.",
+      "source": "Solicitação explícita do cliente no chat (2026-12-16, sessão 174afe48-8255-45e1-b1f8-584094383fca)",
+      "fingerprint": "7c0a6b3d40d9f7a5af905381ee239660f93f7f5cecf09655d762972644597b2b",
+      "ownFingerprint": "49efeec2964809a939fad7e4184b3c8b0e91a517f187da11c7905b40a80baa9f",
+      "conflictFingerprint": "27e271039d9ebab53d025a1818fb7d03d210fc0f8c07715acaad5eb52d3a8d85",
+      "answeredAt": "2026-12-16T17:49:42.555Z"
     }
   ]
 }

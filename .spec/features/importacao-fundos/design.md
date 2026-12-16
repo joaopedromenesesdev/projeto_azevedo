@@ -32,10 +32,10 @@ A base de Fundos do assessor é extraída mensalmente do Power BI do BTG em form
   1. 6ª categoria `fundos` em `src/core/categories.js` e mapeamento no catálogo BTG `src/core/tax-catalog.js` (`AC-019`).
   2. Fórmula mensalizada (`ROA ADM / 12`) integrada ao motor `calculateOperation` e cálculo exato validado (`AC-020`).
   3. Input numérico direto de `% do Assessor` sincronizado com `store.updateCategoryRule('fundos', { advisorSplitRate })` (`AC-021`).
-  4. Módulo puro `src/core/funds-csv-importer.js` com parser RFC 4180, filtros estruturais Power BI, exclusão de fundos sem ROA e defesas cibernéticas (`AC-022`, `AC-023`, `AC-024`).
+  4. Módulo puro `src/core/funds-csv-importer.js` + `src/core/xlsx-reader.js` com parser RFC 4180 (`.csv`), leitor nativo OOXML (`.xlsx` via `DecompressionStream`), filtros estruturais Power BI, exclusão de fundos sem ROA e defesas cibernéticas (`AC-022`, `AC-023`, `AC-024`, `AC-027`).
   5. Operação em lote no store (`replaceCategoryOperations` / `addOperationsBatch`) e card destacado na aba `Lançamentos` com upload `.csv`, colar CSV, preview detalhado e escolha Substituir/Acrescentar (`AC-025`).
   6. Integração visual completa no `Resultado Consolidado`, gráficos SVG/PDF, `Parâmetros` e `Relatório Final` A4 Retrato com 6 categorias sem estouro de margens (`AC-026`).
-- **Não objetivos:** Parsing de binários `.xlsx`, cálculo de taxa de performance (`ROA PERF`), conexão online com API Power BI ou alteração das regras das 5 categorias originais.
+- **Não objetivos:** Parsing de arquivos legados `.xls` (BIFF8), cálculo de taxa de performance (`ROA PERF`), conexão online com API Power BI ou alteração das regras das 5 categorias originais.
 
 ## 5. Solução e arquitetura
 

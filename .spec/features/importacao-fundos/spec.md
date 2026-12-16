@@ -82,9 +82,16 @@ Como assessor ou gestor da Pace Capital, quero revisar o resumo da importação,
 - **Então** a tabela consolidada e a tabela de referência tributária exibem todas as `6` categorias (incluindo `Fundos`), a decomposição da Receita Bruta fecha em `100%` com erro `< 1e-9` e a soma das participações percentuais das categorias fecha em `100%`
 - **E** o card de importação na aba `Lançamentos`, os gráficos SVG e o `Relatório Final` A4 Retrato renderizam todas as informações de `Fundos` de forma limpa e legível sem estourar margens
 
+#### AC-027 — Importação nativa de planilhas Excel (.xlsx) do Power BI com paridade exata e segurança
+
+- **Dado** o arquivo Excel real `Base de Fundos Assessor (admin).xlsx` exportado do Power BI BTG (contendo `34` fundos, células vazias omitidas no XML, linha de TOTAL `11.071.516,78` e rodapé multilinhas `"Filtros aplicados:..."`)
+- **Quando** o usuário seleciona esse arquivo `.xlsx` no input de importação (ou o motor processa o buffer via `parsePowerBiFundsFile` / `importFundsFromXlsxBuffer`)
+- **Então** o sistema lê a primeira planilha nativamente sem dependências externas e produz exatamente os mesmos resultados do CSV (`34` fundos lidos, `21` fundos com ROA consolidando `Receita Bruta ≈ 940,7696` e `Líquido ≈ 702,5668`, `13` sem ROA ignorados e `1` linha de total descartada)
+- **E** arquivos `.xls` legados, `.xlsx` corrompidos, acima do limite de tamanho ou com `<!DOCTYPE`/`<!ENTITY` são rejeitados com `ValidationError` clara sem alterar o estado atual
+
 ## Fora de escopo
 
-- Leitura direta de arquivos binários `.xlsx` ou integração remota via API com o Power BI do BTG.
+- Leitura de binários legados `.xls` (BIFF8) ou integração remota via API com o Power BI do BTG.
 - Cálculo de taxa de performance (`ROA PERF`) dos fundos.
 - Alteração das regras padrão ou dos documentos históricos de `.spec/features/acompanhamento-producao/`.
 

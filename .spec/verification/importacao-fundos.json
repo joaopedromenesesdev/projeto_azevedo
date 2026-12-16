@@ -1,11 +1,11 @@
 {
   "feature": "importacao-fundos",
-  "timestamp": "2026-12-16T17:12:29.987Z",
-  "gitRev": "d99408f",
+  "timestamp": "2026-12-16T17:49:43.786Z",
+  "gitRev": "99c2742",
   "command": "node --test --test-reporter=tap \"test/*.test.js\" \"tests/*.test.js\"",
   "reporter": "tap",
   "exitCode": 0,
-  "testsParsed": 45,
+  "testsParsed": 46,
   "results": {
     "AC-019": {
       "status": "pass",
@@ -45,6 +45,11 @@
     "AC-026": {
       "status": "pass",
       "testName": "AC-026: Integração completa de Fundos no Resultado Consolidado, Gráficos SVG e Relatório Final A4 @spec:AC-026",
+      "method": "tap"
+    },
+    "AC-027": {
+      "status": "pass",
+      "testName": "AC-027: Importação nativa de planilhas Excel (.xlsx) do Power BI com paridade exata e segurança @spec:AC-027",
       "method": "tap"
     }
   },

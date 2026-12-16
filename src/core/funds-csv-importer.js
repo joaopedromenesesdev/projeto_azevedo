@@ -14,6 +14,7 @@
 
 import { getCategoryRule } from './categories.js';
 import { ValidationError, calculateOperation } from './calculator.js';
+import { isZipBuffer, parseXlsxFirstSheetRows } from './xlsx-reader.js';
 
 export const MAX_FUNDS_CSV_BYTES = 5 * 1024 * 1024; // 5 MB
 export const MAX_FUNDS_CSV_ROWS = 10_000;
@@ -233,11 +234,14 @@ export function parseRfc4180Csv(csvText, options = {}) {
 }
 
 /**
- * Processa o CSV exportado do Power BI BTG (Base de Fundos Assessor), aplicando
- * filtros estruturais obrigatórios e separando fundos com ROA > 0 dos fundos sem ROA.
+ * Processa a matriz tabular de linhas (vinda de CSV RFC 4180 ou de planilha Excel .xlsx)
+ * exportada do Power BI BTG, aplicando os filtros estruturais obrigatórios e separando
+ * fundos com ROA > 0 dos fundos sem ROA.
  */
-export function parsePowerBiFundsCsv(csvText, options = {}) {
-  const rows = parseRfc4180Csv(csvText, options);
+export function parsePowerBiFundsRows(rows) {
+  if (!Array.isArray(rows) || rows.length === 0) {
+    throw new ValidationError('Arquivo de Fundos não contém linhas válidas.', 'csv', 'EMPTY_CSV');
+  }
 
   let headerRowIdx = -1;
   for (let i = 0; i < rows.length; i += 1) {
@@ -248,7 +252,7 @@ export function parsePowerBiFundsCsv(csvText, options = {}) {
   }
 
   if (headerRowIdx === -1) {
-    throw new ValidationError('Arquivo CSV não contém cabeçalho válido.', 'csv', 'MISSING_HEADER');
+    throw new ValidationError('Arquivo não contém cabeçalho válido.', 'csv', 'MISSING_HEADER');
   }
 
   const headerRow = rows[headerRowIdx];
@@ -455,6 +459,60 @@ export function parsePowerBiFundsCsv(csvText, options = {}) {
 }
 
 /**
+ * Processa o CSV exportado do Power BI BTG (Base de Fundos Assessor).
+ */
+export function parsePowerBiFundsCsv(csvText, options = {}) {
+  const rows = parseRfc4180Csv(csvText, options);
+  return parsePowerBiFundsRows(rows);
+}
+
+/**
+ * Processa diretamente uma planilha Excel (.xlsx) exportada do Power BI BTG (Base de Fundos Assessor).
+ */
+export async function parsePowerBiFundsXlsx(buffer, options = {}) {
+  const rows = await parseXlsxFirstSheetRows(buffer, options);
+  return parsePowerBiFundsRows(rows);
+}
+
+/**
+ * Detecta automaticamente o formato (.xlsx vs .csv) a partir do nome ou assinatura binária e processa.
+ */
+export async function parsePowerBiFundsFile(fileOrBuffer, options = {}) {
+  const fileName = String(options.fileName ?? fileOrBuffer?.name ?? '').toLowerCase();
+  if (fileName.endsWith('.xls') && !fileName.endsWith('.xlsx')) {
+    throw new ValidationError(
+      'Formato legado .xls não suportado. Exporte ou salve a planilha no Power BI/Excel como .xlsx ou .csv.',
+      'file',
+      'LEGACY_XLS_UNSUPPORTED',
+    );
+  }
+
+  if (fileOrBuffer && typeof fileOrBuffer.arrayBuffer === 'function') {
+    const buf = await fileOrBuffer.arrayBuffer();
+    if (fileName.endsWith('.xlsx') || isZipBuffer(buf)) {
+      return parsePowerBiFundsXlsx(buf, options);
+    }
+    const text = new TextDecoder('utf-8').decode(new Uint8Array(buf));
+    return parsePowerBiFundsCsv(text, options);
+  }
+
+  if (fileOrBuffer instanceof ArrayBuffer || ArrayBuffer.isView(fileOrBuffer)) {
+    if (fileName.endsWith('.xlsx') || isZipBuffer(fileOrBuffer)) {
+      return parsePowerBiFundsXlsx(fileOrBuffer, options);
+    }
+    const bytes =
+      fileOrBuffer instanceof Uint8Array
+        ? fileOrBuffer
+        : new Uint8Array(
+            fileOrBuffer instanceof ArrayBuffer ? fileOrBuffer : fileOrBuffer.buffer,
+          );
+    return parsePowerBiFundsCsv(new TextDecoder('utf-8').decode(bytes), options);
+  }
+
+  return parsePowerBiFundsCsv(fileOrBuffer, options);
+}
+
+/**
  * Gera a pré-visualização financeira mensalizada dos fundos elegíveis (ROA ADM > 0)
  * usando exatamente a fórmula da categoria `fundos` e o `% do Assessor` informado.
  */
@@ -550,5 +608,13 @@ export function buildFundsImportPreview(parsedCsv, options = {}) {
  */
 export function importFundsFromCsvText(csvText, options = {}) {
   const parsed = parsePowerBiFundsCsv(csvText, options);
+  return buildFundsImportPreview(parsed, options);
+}
+
+/**
+ * Atalho completo: faz parsing seguro de planilha Excel (.xlsx) do Power BI e gera a pré-visualização mensalizada.
+ */
+export async function importFundsFromXlsxBuffer(buffer, options = {}) {
+  const parsed = await parsePowerBiFundsXlsx(buffer, options);
   return buildFundsImportPreview(parsed, options);
 }

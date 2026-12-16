@@ -9,7 +9,7 @@
 
 ## Identificação e contexto
 
-- **Decisão:** ADR-002 — Expandir `src/core/categories.js` de 5 para 6 categorias oficiais adicionando `fundos` (`BTG 6,65%`, `Repasse 100%`, `Pace 20%`, `Split Assessor` configurável com padrão `50%`), criar o módulo ES puro `src/core/funds-csv-importer.js` com parser RFC 4180 próprio (zero dependências externas) e armazenar o fee mensalizado (`taxa = ROA ADM / 12`) diretamente no motor `calculateOperation` existente, preservando metadados opcionais validados (`roaAdmAnual`, `isin`, `liquidez`, `qtdCotistas`).
+- **Decisão:** ADR-002 — Expandir `src/core/categories.js` de 5 para 6 categorias oficiais adicionando `fundos` (`BTG 6,65%`, `Repasse 100%`, `Pace 20%`, `Split Assessor` configurável com padrão `50%`), criar o módulo ES puro `src/core/funds-csv-importer.js` (RFC 4180) + `src/core/xlsx-reader.js` (leitor `.xlsx` OOXML nativo via `DecompressionStream('deflate-raw')`, zero dependências externas) e armazenar o fee mensalizado (`taxa = ROA ADM / 12`) diretamente no motor `calculateOperation` existente, preservando metadados opcionais validados (`roaAdmAnual`, `isin`, `liquidez`, `qtdCotistas`).
 - **Responsável técnico:** Equipe de engenharia (Antigravity / ONP Spec).
 - **Data:** 2026-12-16.
 - **Domínio:** `importacao-fundos` (com impacto autorizado no domínio `acompanhamento-producao`).
@@ -66,3 +66,4 @@ Esta decisão substitui parcialmente a restrição de 5 categorias (`Q-002`) de 
 | Item | Resposta literal | Autor / origem | Data | Documentos afetados |
 |---|---|---|---|---|
 | Q-007 (Autorização de impacto em `acompanhamento-producao`) | `Autorização explícita já dada por mim para impacto em domínio anterior: autorizo incluir a 6ª categoria Fundos em categories.js, no Resultado Consolidado, nos gráficos e no Relatório Final, preservando intactas as regras das 5 categorias originais.` | Cliente (solicitação no chat) | 2026-12-16 | `prd.md`, `adr.md`, `design.md`, `spec.md`, `tasks.md`, `governance.json` |
+| Extensão Excel (`.xlsx`) | `tem como mudarmos o formato de arquivo importado pelo assessor para deixar que ele importe arquivos em EXCEL também` | Cliente (solicitação no chat) | 2026-12-16 | `prd.md`, `adr.md`, `design.md`, `spec.md`, `tasks.md` |

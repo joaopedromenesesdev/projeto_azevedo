@@ -40,6 +40,12 @@
 - Arquivos: test/importacao-fundos.spec.test.js, tests/fixtures/base-fundos-powerbi.csv, test/acompanhamento-producao.spec.test.js, tests/calculator.test.js, tests/analytics-report.test.js
 - Notas: Depende de T-010..T-014. Provar todos os critérios AC-019..AC-026 (caso unitário `ABS HIDRA FIC FM PCO`, CSV real completo de 34 fundos, segurança e integração), atualizar contagens de 5 para 6 categorias nos testes legados preservando intactas as provas das 5 categorias originais, rodar `npm test`, `onp-spec verify importacao-fundos`, `onp-spec verify acompanhamento-producao`, `onp-spec audit --ci` e validar visualmente no navegador.
 
+## T-016 — Leitor nativo Excel (.xlsx) zero-dependência e suporte unificado .XLSX/.CSV na UI [concluida]
+
+- Refs: US-009, AC-027
+- Arquivos: src/core/xlsx-reader.js, src/core/funds-csv-importer.js, src/ui/operations-view.js, src/app.js, test/importacao-fundos.spec.test.js
+- Notas: Implementa leitura nativa de `.xlsx` (OOXML/ZIP + `DecompressionStream('deflate-raw')`) com proteção anti-ZIP bomb e anti-XXE, detecção automática `.xlsx` vs `.csv` em `parsePowerBiFundsFile`, atualização do input para aceitar `.xlsx` e `.csv` e prova automatizada lendo diretamente `Base de Fundos Assessor (admin).xlsx`.
+
 ## Documentos relacionados
 
 [PRD](prd.md) · [ADR](adr.md) · [TDD](design.md) · [Spec](spec.md) · [Pesquisa](research.md)

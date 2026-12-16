@@ -65,7 +65,7 @@ export function renderFundsImportCard({
       <div class="funds-preview-box" id="funds-preview-box" aria-live="polite">
         <div class="funds-stats-grid">
           <div class="funds-stat-pill">
-            <span>Fundos lidos no CSV</span>
+            <span>Fundos lidos na planilha</span>
             <strong class="number-font">${preview.stats.totalFundsRead}</strong>
           </div>
           <div class="funds-stat-pill pill-success">
@@ -255,7 +255,7 @@ export function renderFundsImportCard({
           <div class="funds-import-eyebrow">AUTOMAÇÃO POWER BI BTG · MENSALIZADO (ROA ADM ÷ 12)</div>
           <h3 class="funds-import-title">Importar Planilha de Fundos (Power BI)</h3>
           <p class="funds-import-sub">
-            Suba o arquivo <code>.csv</code> exportado do Power BI BTG. O sistema descarta automaticamente a linha de TOTAL e o bloco de filtros, ignora fundos sem ROA e calcula <strong>ROA ADM / 12</strong> com BTG <strong>${escapeHtml(formatPercent(fundRule.btgTaxRate))}</strong>, Repasse <strong>${escapeHtml(formatPercent(fundRule.btgRepasseRate, 0))}</strong> e Pace <strong>${escapeHtml(formatPercent(fundRule.paceTaxRate, 0))}</strong>.
+            Suba o arquivo <code>.xlsx</code> (Excel) ou <code>.csv</code> exportado do Power BI BTG. O sistema descarta automaticamente a linha de TOTAL e o bloco de filtros, ignora fundos sem ROA e calcula <strong>ROA ADM / 12</strong> com BTG <strong>${escapeHtml(formatPercent(fundRule.btgTaxRate))}</strong>, Repasse <strong>${escapeHtml(formatPercent(fundRule.btgRepasseRate, 0))}</strong> e Pace <strong>${escapeHtml(formatPercent(fundRule.paceTaxRate, 0))}</strong>.
           </p>
         </div>
         <div class="funds-split-box">
@@ -280,10 +280,14 @@ export function renderFundsImportCard({
 
       <div class="funds-upload-row">
         <label class="funds-file-drop" for="funds-csv-file">
-          <input id="funds-csv-file" type="file" accept=".csv,text/csv,text/plain" />
-          <span class="funds-file-btn">Escolher arquivo .CSV</span>
+          <input
+            id="funds-csv-file"
+            type="file"
+            accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain"
+          />
+          <span class="funds-file-btn">Escolher arquivo .XLSX ou .CSV</span>
           <span class="funds-file-name" id="funds-csv-filename">
-            ${fileName ? escapeHtml(fileName) : 'Nenhum arquivo selecionado (formato Power BI BTG)'}
+            ${fileName ? escapeHtml(fileName) : 'Nenhum arquivo selecionado (Excel .xlsx ou .csv do Power BI BTG)'}
           </span>
         </label>
 
@@ -445,10 +449,10 @@ export function renderCategoryOperationsView({
       <div class="funds-shortcut-bar">
         <div>
           <strong>Planilha de Fundos do Power BI BTG?</strong>
-          <span>Importe o arquivo <code>.csv</code> com mensalização automática (ROA ADM ÷ 12) e input direto de % do assessor.</span>
+          <span>Importe o arquivo Excel (<code>.xlsx</code>) ou <code>.csv</code> com mensalização automática (ROA ADM ÷ 12) e input direto de % do assessor.</span>
         </div>
         <button type="button" id="btn-open-funds-import" class="btn btn-gold btn-sm">
-          Importar Planilha de Fundos (CSV)
+          Importar Planilha de Fundos (.XLSX / .CSV)
         </button>
       </div>
     `;
