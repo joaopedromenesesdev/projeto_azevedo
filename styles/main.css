@@ -1288,6 +1288,10 @@ table.report-table tfoot td {
   gap: 10px;
 }
 
+.param-fields .field {
+  justify-content: space-between;
+}
+
 /* Gerenciamento de Dados e Backup (Parâmetros) */
 .data-mgmt-grid {
   display: grid;
