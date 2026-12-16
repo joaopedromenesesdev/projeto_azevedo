@@ -533,8 +533,8 @@ export function renderCategoryOperationsView({
           <input id="op-taxa" name="taxa" type="text" inputmode="decimal" value="${escapeHtml(formState.taxaRaw)}" placeholder="${categoryId === 'renda_variavel' ? 'Ex.: 0,5' : isFundosSelected ? 'Ex.: 0,015' : 'Ex.: 2,0'}" required />
         </div>
 
-        <div class="field" style="flex-direction:row;gap:8px;align-items:center;">
-          <button type="submit" class="btn btn-primary" style="flex:1;">
+        <div class="field field-actions${isEditing ? ' is-editing' : ''}">
+          <button type="submit" class="btn btn-primary">
             ${isEditing ? 'Salvar Alteração' : '+ Adicionar Operação'}
           </button>
           ${isEditing ? '<button type="button" id="btn-cancel-edit" class="btn btn-outline">Cancelar</button>' : ''}

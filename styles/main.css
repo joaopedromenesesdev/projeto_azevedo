@@ -738,6 +738,28 @@ th.num {
   grid-column: span 2;
 }
 
+.field-actions {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.field-actions .btn {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+.field-actions.is-editing {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}
+
+.field-actions.is-editing .btn {
+  flex: 0 1 auto;
+}
+
 /* Preview em tempo real no formulário */
 .live-preview {
   display: grid;

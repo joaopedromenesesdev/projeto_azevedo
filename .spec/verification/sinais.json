@@ -252,6 +252,24 @@
       "primeiraVez": "2026-12-16T13:01:39.582Z",
       "ultimaVez": "2026-12-16T13:01:39.582Z",
       "gitRev": null
+    },
+    "VERIFY_OBSOLETO::acompanhamento-producao::—": {
+      "codigo": "VERIFY_OBSOLETO",
+      "feature": "acompanhamento-producao",
+      "ref": "—",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-16T18:20:48.215Z",
+      "ultimaVez": "2026-12-16T18:20:48.216Z",
+      "gitRev": "b91dcad"
+    },
+    "VERIFY_OBSOLETO::importacao-fundos::—": {
+      "codigo": "VERIFY_OBSOLETO",
+      "feature": "importacao-fundos",
+      "ref": "—",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-16T18:20:48.216Z",
+      "ultimaVez": "2026-12-16T18:20:48.216Z",
+      "gitRev": "b91dcad"
     }
   }
 }
