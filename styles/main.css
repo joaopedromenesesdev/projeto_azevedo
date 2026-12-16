@@ -53,23 +53,49 @@ th.num {
 
 /* Keyframes oficiais (cubic-bezier 0.16, 1, 0.3, 1) */
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes tabFadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes mmFadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes modalScaleUp {
-  from { opacity: 0; transform: scale(0.95) translateY(10px); }
-  to   { opacity: 1; transform: scale(1) translateY(0); }
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 
 /* Navbar Global — 3 áreas no desktop (1fr auto 1fr) + sticky */
@@ -575,17 +601,17 @@ th.num {
 
 .kpi-card.highlight,
 .metric-card.highlight {
-  background: var(--navy-gradient);
-  border-color: rgba(212, 175, 55, 0.45);
+  background: linear-gradient(135deg, #022c22 0%, #064e3b 52%, #047857 100%);
+  border-color: rgba(212, 175, 55, 0.5);
   color: #ffffff;
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 10px 26px rgba(4, 120, 87, 0.22);
 }
 
 .kpi-card.highlight .metric-icon,
 .metric-card.highlight .metric-icon {
   background: rgba(212, 175, 55, 0.16);
   color: var(--gold-shimmer);
-  border: 1px solid rgba(212, 175, 55, 0.38);
+  border: 1px solid rgba(212, 175, 55, 0.4);
 }
 
 .kpi-card.highlight .kpi-label,
@@ -600,7 +626,7 @@ th.num {
 
 .kpi-card.highlight .kpi-sub,
 .metric-card.highlight .kpi-sub {
-  color: var(--text-on-navy-muted);
+  color: #d1fae5;
 }
 
 .kpi-label {
@@ -688,15 +714,20 @@ th.num {
 
 /* Formulários de entrada */
 .op-form {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 14px;
-  align-items: end;
+  align-items: flex-end;
   background: var(--bg-subtle);
   border: 1px solid var(--border-color);
   border-radius: var(--radius);
-  padding: 18px;
+  padding: 18px 22px;
   margin-bottom: 18px;
+}
+
+.op-form .field {
+  flex: 1 1 140px;
+  min-width: 0;
 }
 
 .field {
@@ -738,26 +769,20 @@ th.num {
   grid-column: span 2;
 }
 
-.field-actions {
+.op-form .field-actions {
+  flex: 0 0 auto;
   flex-direction: row;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   min-width: 0;
+  max-width: 100%;
+  margin-right: 6px;
 }
 
-.field-actions .btn {
-  flex: 1 1 120px;
+.op-form .field-actions .btn {
+  flex: 0 0 auto;
   min-width: 0;
-}
-
-.field-actions.is-editing {
-  grid-column: 1 / -1;
-  justify-content: flex-end;
-}
-
-.field-actions.is-editing .btn {
-  flex: 0 1 auto;
 }
 
 /* Preview em tempo real no formulário */
@@ -1426,7 +1451,7 @@ table.report-table tfoot td {
   pointer-events: none;
 }
 
-.report-cover > * {
+.report-cover>* {
   position: relative;
   z-index: 1;
 }
@@ -1581,7 +1606,7 @@ table.report-table tfoot td {
   gap: 6px;
 }
 
-.exec-kpi-item + .exec-kpi-item {
+.exec-kpi-item+.exec-kpi-item {
   border-left: 1px solid var(--border-color);
   padding-left: 20px;
 }
@@ -1833,7 +1858,7 @@ table.report-table tfoot td {
   stroke-linejoin: round;
 }
 
-.signature-left > div,
+.signature-left>div,
 .signature-right {
   display: flex;
   flex-direction: column;
@@ -2031,7 +2056,7 @@ table.report-table tfoot td {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .exec-kpi-item + .exec-kpi-item {
+  .exec-kpi-item+.exec-kpi-item {
     border-left: none;
     padding-left: 0;
   }
@@ -2085,6 +2110,7 @@ table.report-table tfoot td {
 }
 
 @media (max-width: 600px) {
+
   .metrics-grid,
   .kpi-grid {
     grid-template-columns: 1fr;
@@ -2948,6 +2974,7 @@ body.pdf-exporting .add-note-toolbar {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
