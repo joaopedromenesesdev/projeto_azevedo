@@ -1,0 +1,299 @@
+{
+  "version": 2,
+  "engine": ".agents/skills/onp-spec-driven/scripts/onp-spec.mjs",
+  "config": {
+    "maxParalelas": 3,
+    "model": null,
+    "esforco": "medium",
+    "permissionMode": "acceptEdits",
+    "allowedTools": null,
+    "sandbox": "workspace-write",
+    "quotaCommand": null,
+    "modelsCommand": null,
+    "notifications": {
+      "enabled": false,
+      "command": null
+    },
+    "quota": {
+      "thresholdPercent": 5,
+      "pollIntervalMs": 60000
+    }
+  },
+  "testCommand": "node --test",
+  "runId": "projeto_azevedo-acompanhamento-producao-mxq5gghb-5e37e836",
+  "feature": "acompanhamento-producao",
+  "agent": "antigravity",
+  "modo": "paralelo",
+  "paralelizar": null,
+  "modeloForcado": null,
+  "esforcoForcado": null,
+  "geradoEm": "2026-12-16 13:11",
+  "createdAt": "2026-12-16T13:11:53.711Z",
+  "branchTrabalho": "spec/acompanhamento-producao",
+  "baseDir": ".spec/features/acompanhamento-producao",
+  "artifactDir": ".spec/features/acompanhamento-producao",
+  "specDir": ".spec",
+  "repoName": "projeto_azevedo",
+  "logsDir": "../onp-worktrees/projeto_azevedo-acompanhamento-producao-logs",
+  "ondas": [
+    [
+      "faixa-1",
+      "faixa-2",
+      "faixa-3"
+    ],
+    [
+      "faixa-4",
+      "faixa-5",
+      "faixa-6"
+    ],
+    [
+      "faixa-7",
+      "faixa-8",
+      "faixa-9"
+    ]
+  ],
+  "faixas": [
+    {
+      "id": "faixa-1",
+      "branch": "spec/acompanhamento-producao-faixa-1-e361a37b1657",
+      "worktree": "../onp-worktrees/projeto_azevedo-acompanhamento-producao-faixa-1-e361a37b1657",
+      "tarefas": [
+        {
+          "id": "T-001",
+          "titulo": "Catálogo tributário oficial BTG",
+          "modelo": null,
+          "esforco": "medium",
+          "arquivos": [
+            "src/core/tax-catalog.js",
+            "tests/tax-catalog.test.js"
+          ],
+          "refs": [
+            "US-003",
+            "AC-008",
+            "AC-009"
+          ],
+          "prompt": "Você executa UMA tarefa da feature \"acompanhamento-producao\" (fluxo onp-spec, spec-anchored).\nLeia primeiro: .spec/features/acompanhamento-producao/spec.md, .spec/features/acompanhamento-producao/tasks.md e .spec/constituicao.md.\n\nSua tarefa (somente ela):\nT-001 — \"Catálogo tributário oficial BTG\"\n  critérios/refs: AC-008 (Catálogo tributário integral fiel ao PDF oficial BTG), AC-009 (Simulação de alíquota do catálogo e variação de ISS na corretagem)\n  arquivos permitidos (e seus testes): src/core/tax-catalog.js, tests/tax-catalog.test.js\n  mensagem de commit: \"T-001 acompanhamento-producao: Catálogo tributário oficial BTG\"\n\nRegras inegociáveis:\n- Todo critério de aceite referenciado vira teste com @spec:AC-xxx no título.\n- NUNCA enfraqueça, pule (skip/todo) ou apague um teste para passar — teste pulado não é prova e o audit acusa.\n- Rode os testes localmente com `node --test` até passarem.\n- NÃO edite tasks.md, NÃO rode onp-spec verify/audit e NÃO toque em outras tarefas — o orquestrador cuida disso.\n- Specs, PRDs, ADRs, TDDs e documentos existentes são somente leitura. Nunca reformate, migre ou sobrescreva esses arquivos; mudanças de requisito exigem uma proposta separada e resposta do cliente.\n- Leia PRD, ADR, design.md e research.md quando existirem; pare e solicite decisão nativa se houver conflito de domínio/requisito/decisão. Nunca decida conflitos em headless.\n- Ao retomar após limite, inspecione git diff/log e continue o trabalho parcial sem repetir operações já concluídas.\n- Ao final de CADA tarefa: `git add` só no que você tocou e um commit próprio."
+        }
+      ]
+    },
+    {
+      "id": "faixa-2",
+      "branch": "spec/acompanhamento-producao-faixa-2-e361a37b1657",
+      "worktree": "../onp-worktrees/projeto_azevedo-acompanhamento-producao-faixa-2-e361a37b1657",
+      "tarefas": [
+        {
+          "id": "T-002",
+          "titulo": "Motor de cálculo puro das 5 categorias e consolidação",
+          "modelo": null,
+          "esforco": "medium",
+          "arquivos": [
+            "src/core/categories.js",
+            "src/core/calculator.js",
+            "tests/calculator.test.js"
+          ],
+          "refs": [
+            "US-001",
+            "US-002",
+            "AC-001",
+            "AC-002",
+            "AC-003",
+            "AC-004",
+            "AC-005",
+            "AC-006",
+            "AC-007"
+          ],
+          "prompt": "Você executa UMA tarefa da feature \"acompanhamento-producao\" (fluxo onp-spec, spec-anchored).\nLeia primeiro: .spec/features/acompanhamento-producao/spec.md, .spec/features/acompanhamento-producao/tasks.md e .spec/constituicao.md.\n\nSua tarefa (somente ela):\nT-002 — \"Motor de cálculo puro das 5 categorias e consolidação\"\n  critérios/refs: AC-001 (Cálculo exato de Renda Fixa Terceiros (caso de prova da planilha)), AC-002 (Cálculo exato de Renda Fixa BTG (repasse integral 100%)), AC-003 (Cálculo exato de Renda Variável com input de Corretagem (caso de prova da planilha)), AC-004 (Cálculo exato de Operações Estruturadas), AC-005 (Cálculo exato de COE), AC-006 (Validação de valores inválidos antes do cálculo), AC-007 (Resultado consolidado fiel à aba Resultado da planilha)\n  arquivos permitidos (e seus testes): src/core/categories.js, src/core/calculator.js, tests/calculator.test.js\n  mensagem de commit: \"T-002 acompanhamento-producao: Motor de cálculo puro das 5 categorias e consolidação\"\n\nRegras inegociáveis:\n- Todo critério de aceite referenciado vira teste com @spec:AC-xxx no título.\n- NUNCA enfraqueça, pule (skip/todo) ou apague um teste para passar — teste pulado não é prova e o audit acusa.\n- Rode os testes localmente com `node --test` até passarem.\n- NÃO edite tasks.md, NÃO rode onp-spec verify/audit e NÃO toque em outras tarefas — o orquestrador cuida disso.\n- Specs, PRDs, ADRs, TDDs e documentos existentes são somente leitura. Nunca reformate, migre ou sobrescreva esses arquivos; mudanças de requisito exigem uma proposta separada e resposta do cliente.\n- Leia PRD, ADR, design.md e research.md quando existirem; pare e solicite decisão nativa se houver conflito de domínio/requisito/decisão. Nunca decida conflitos em headless.\n- Ao retomar após limite, inspecione git diff/log e continue o trabalho parcial sem repetir operações já concluídas.\n- Ao final de CADA tarefa: `git add` só no que você tocou e um commit próprio."
+        }
+      ]
+    },
+    {
+      "id": "faixa-3",
+      "branch": "spec/acompanhamento-producao-faixa-3-e361a37b1657",
+      "worktree": "../onp-worktrees/projeto_azevedo-acompanhamento-producao-faixa-3-e361a37b1657",
+      "tarefas": [
+        {
+          "id": "T-003",
+          "titulo": "Gerenciador de estado, CRUD, filtros, parâmetros editáveis e dados de exemplo",
+          "modelo": null,
+          "esforco": "medium",
+          "arquivos": [
+            "src/core/store.js",
+            "src/core/sample-data.js",
+            "tests/store.test.js"
+          ],
+          "refs": [
+            "US-004",
+            "AC-010",
+            "AC-011",
+            "AC-012",
+            "AC-017"
+          ],
+          "prompt": "Você executa UMA tarefa da feature \"acompanhamento-producao\" (fluxo onp-spec, spec-anchored).\nLeia primeiro: .spec/features/acompanhamento-producao/spec.md, .spec/features/acompanhamento-producao/tasks.md e .spec/constituicao.md.\n\nSua tarefa (somente ela):\nT-003 — \"Gerenciador de estado, CRUD, filtros, parâmetros editáveis e dados de exemplo\"\n  critérios/refs: AC-010 (CRUD de operações com recálculo instantâneo), AC-011 (Busca e filtragem de operações com subtotais coerentes), AC-012 (Cenário de exemplo da planilha e limpeza segura), AC-017 (Parâmetros editáveis de repasse, imposto Pace e split com restauração do padrão)\n  arquivos permitidos (e seus testes): src/core/store.js, src/core/sample-data.js, tests/store.test.js\n  mensagem de commit: \"T-003 acompanhamento-producao: Gerenciador de estado, CRUD, filtros, parâmetros editáveis e dados de exemplo\"\n\nRegras inegociáveis:\n- Todo critério de aceite referenciado vira teste com @spec:AC-xxx no título.\n- NUNCA enfraqueça, pule (skip/todo) ou apague um teste para passar — teste pulado não é prova e o audit acusa.\n- Rode os testes localmente com `node --test` até passarem.\n- NÃO edite tasks.md, NÃO rode onp-spec verify/audit e NÃO toque em outras tarefas — o orquestrador cuida disso.\n- Specs, PRDs, ADRs, TDDs e documentos existentes são somente leitura. Nunca reformate, migre ou sobrescreva esses arquivos; mudanças de requisito exigem uma proposta separada e resposta do cliente.\n- Leia PRD, ADR, design.md e research.md quando existirem; pare e solicite decisão nativa se houver conflito de domínio/requisito/decisão. Nunca decida conflitos em headless.\n- Ao retomar após limite, inspecione git diff/log e continue o trabalho parcial sem repetir operações já concluídas.\n- Ao final de CADA tarefa: `git add` só no que você tocou e um commit próprio."
+        }
+      ]
+    },
+    {
+      "id": "faixa-4",
+      "branch": "spec/acompanhamento-producao-faixa-4-e361a37b1657",
+      "worktree": "../onp-worktrees/projeto_azevedo-acompanhamento-producao-faixa-4-e361a37b1657",
+      "tarefas": [
+        {
+          "id": "T-004",
+          "titulo": "Persistência local versionada e exportação/importação JSON e CSV",
+          "modelo": null,
+          "esforco": "medium",
+          "arquivos": [
+            "src/core/storage.js",
+            "src/core/exporter.js",
+            "tests/storage-exporter.test.js"
+          ],
+          "refs": [
+            "US-005",
+            "AC-013",
+            "AC-014"
+          ],
+          "prompt": "Você executa UMA tarefa da feature \"acompanhamento-producao\" (fluxo onp-spec, spec-anchored).\nLeia primeiro: .spec/features/acompanhamento-producao/spec.md, .spec/features/acompanhamento-producao/tasks.md e .spec/constituicao.md.\n\nSua tarefa (somente ela):\nT-004 — \"Persistência local versionada e exportação/importação JSON e CSV\"\n  critérios/refs: AC-013 (Persistência automática em armazenamento local versionado), AC-014 (Exportação/importação de backup JSON e exportação CSV)\n  arquivos permitidos (e seus testes): src/core/storage.js, src/core/exporter.js, tests/storage-exporter.test.js\n  mensagem de commit: \"T-004 acompanhamento-producao: Persistência local versionada e exportação/importação JSON e CSV\"\n\nRegras inegociáveis:\n- Todo critério de aceite referenciado vira teste com @spec:AC-xxx no título.\n- NUNCA enfraqueça, pule (skip/todo) ou apague um teste para passar — teste pulado não é prova e o audit acusa.\n- Rode os testes localmente com `node --test` até passarem.\n- NÃO edite tasks.md, NÃO rode onp-spec verify/audit e NÃO toque em outras tarefas — o orquestrador cuida disso.\n- Specs, PRDs, ADRs, TDDs e documentos existentes são somente leitura. Nunca reformate, migre ou sobrescreva esses arquivos; mudanças de requisito exigem uma proposta separada e resposta do cliente.\n- Leia PRD, ADR, design.md e research.md quando existirem; pare e solicite decisão nativa se houver conflito de domínio/requisito/decisão. Nunca decida conflitos em headless.\n- Ao retomar após limite, inspecione git diff/log e continue o trabalho parcial sem repetir operações já concluídas.\n- Ao final de CADA tarefa: `git add` só no que você tocou e um commit próprio."
+        }
+      ]
+    },
+    {
+      "id": "faixa-5",
+      "branch": "spec/acompanhamento-producao-faixa-5-e361a37b1657",
+      "worktree": "../onp-worktrees/projeto_azevedo-acompanhamento-producao-faixa-5-e361a37b1657",
+      "tarefas": [
+        {
+          "id": "T-005",
+          "titulo": "Agregação analítica para gráficos e modelo do relatório executivo",
+          "modelo": null,
+          "esforco": "medium",
+          "arquivos": [
+            "src/core/analytics.js",
+            "src/core/report-model.js",
+            "tests/analytics-report.test.js"
+          ],
+          "refs": [
+            "US-006",
+            "US-007",
+            "AC-015",
+            "AC-016"
+          ],
+          "prompt": "Você executa UMA tarefa da feature \"acompanhamento-producao\" (fluxo onp-spec, spec-anchored).\nLeia primeiro: .spec/features/acompanhamento-producao/spec.md, .spec/features/acompanhamento-producao/tasks.md e .spec/constituicao.md.\n\nSua tarefa (somente ela):\nT-005 — \"Agregação analítica para gráficos e modelo do relatório executivo\"\n  critérios/refs: AC-015 (Séries de dados consistentes para os gráficos interativos), AC-016 (Montagem completa do relatório final executivo)\n  arquivos permitidos (e seus testes): src/core/analytics.js, src/core/report-model.js, tests/analytics-report.test.js\n  mensagem de commit: \"T-005 acompanhamento-producao: Agregação analítica para gráficos e modelo do relatório executivo\"\n\nRegras inegociáveis:\n- Todo critério de aceite referenciado vira teste com @spec:AC-xxx no título.\n- NUNCA enfraqueça, pule (skip/todo) ou apague um teste para passar — teste pulado não é prova e o audit acusa.\n- Rode os testes localmente com `node --test` até passarem.\n- NÃO edite tasks.md, NÃO rode onp-spec verify/audit e NÃO toque em outras tarefas — o orquestrador cuida disso.\n- Specs, PRDs, ADRs, TDDs e documentos existentes são somente leitura. Nunca reformate, migre ou sobrescreva esses arquivos; mudanças de requisito exigem uma proposta separada e resposta do cliente.\n- Leia PRD, ADR, design.md e research.md quando existirem; pare e solicite decisão nativa se houver conflito de domínio/requisito/decisão. Nunca decida conflitos em headless.\n- Ao retomar após limite, inspecione git diff/log e continue o trabalho parcial sem repetir operações já concluídas.\n- Ao final de CADA tarefa: `git add` só no que você tocou e um commit próprio."
+        }
+      ]
+    },
+    {
+      "id": "faixa-6",
+      "branch": "spec/acompanhamento-producao-faixa-6-e361a37b1657",
+      "worktree": "../onp-worktrees/projeto_azevedo-acompanhamento-producao-faixa-6-e361a37b1657",
+      "tarefas": [
+        {
+          "id": "T-006",
+          "titulo": "Formatadores pt-BR e parsing seguro de valores",
+          "modelo": null,
+          "esforco": "medium",
+          "arquivos": [
+            "src/ui/formatters.js",
+            "tests/formatters.test.js"
+          ],
+          "refs": [
+            "US-001",
+            "US-002",
+            "AC-001",
+            "AC-007"
+          ],
+          "prompt": "Você executa UMA tarefa da feature \"acompanhamento-producao\" (fluxo onp-spec, spec-anchored).\nLeia primeiro: .spec/features/acompanhamento-producao/spec.md, .spec/features/acompanhamento-producao/tasks.md e .spec/constituicao.md.\n\nSua tarefa (somente ela):\nT-006 — \"Formatadores pt-BR e parsing seguro de valores\"\n  critérios/refs: AC-001 (Cálculo exato de Renda Fixa Terceiros (caso de prova da planilha)), AC-007 (Resultado consolidado fiel à aba Resultado da planilha)\n  arquivos permitidos (e seus testes): src/ui/formatters.js, tests/formatters.test.js\n  mensagem de commit: \"T-006 acompanhamento-producao: Formatadores pt-BR e parsing seguro de valores\"\n\nRegras inegociáveis:\n- Todo critério de aceite referenciado vira teste com @spec:AC-xxx no título.\n- NUNCA enfraqueça, pule (skip/todo) ou apague um teste para passar — teste pulado não é prova e o audit acusa.\n- Rode os testes localmente com `node --test` até passarem.\n- NÃO edite tasks.md, NÃO rode onp-spec verify/audit e NÃO toque em outras tarefas — o orquestrador cuida disso.\n- Specs, PRDs, ADRs, TDDs e documentos existentes são somente leitura. Nunca reformate, migre ou sobrescreva esses arquivos; mudanças de requisito exigem uma proposta separada e resposta do cliente.\n- Leia PRD, ADR, design.md e research.md quando existirem; pare e solicite decisão nativa se houver conflito de domínio/requisito/decisão. Nunca decida conflitos em headless.\n- Ao retomar após limite, inspecione git diff/log e continue o trabalho parcial sem repetir operações já concluídas.\n- Ao final de CADA tarefa: `git add` só no que você tocou e um commit próprio."
+        }
+      ]
+    },
+    {
+      "id": "faixa-7",
+      "branch": "spec/acompanhamento-producao-faixa-7-e361a37b1657",
+      "worktree": "../onp-worktrees/projeto_azevedo-acompanhamento-producao-faixa-7-e361a37b1657",
+      "tarefas": [
+        {
+          "id": "T-007",
+          "titulo": "Design system CSS Pace Capital/Ritmo e folha de impressão",
+          "modelo": null,
+          "esforco": "medium",
+          "arquivos": [
+            "styles/tokens.css",
+            "styles/main.css",
+            "styles/print.css"
+          ],
+          "refs": [
+            "US-002",
+            "US-007",
+            "AC-016"
+          ],
+          "prompt": "Você executa UMA tarefa da feature \"acompanhamento-producao\" (fluxo onp-spec, spec-anchored).\nLeia primeiro: .spec/features/acompanhamento-producao/spec.md, .spec/features/acompanhamento-producao/tasks.md e .spec/constituicao.md.\n\nSua tarefa (somente ela):\nT-007 — \"Design system CSS Pace Capital/Ritmo e folha de impressão\"\n  critérios/refs: AC-016 (Montagem completa do relatório final executivo)\n  arquivos permitidos (e seus testes): styles/tokens.css, styles/main.css, styles/print.css\n  mensagem de commit: \"T-007 acompanhamento-producao: Design system CSS Pace Capital/Ritmo e folha de impressão\"\n\nRegras inegociáveis:\n- Todo critério de aceite referenciado vira teste com @spec:AC-xxx no título.\n- NUNCA enfraqueça, pule (skip/todo) ou apague um teste para passar — teste pulado não é prova e o audit acusa.\n- Rode os testes localmente com `node --test` até passarem.\n- NÃO edite tasks.md, NÃO rode onp-spec verify/audit e NÃO toque em outras tarefas — o orquestrador cuida disso.\n- Specs, PRDs, ADRs, TDDs e documentos existentes são somente leitura. Nunca reformate, migre ou sobrescreva esses arquivos; mudanças de requisito exigem uma proposta separada e resposta do cliente.\n- Leia PRD, ADR, design.md e research.md quando existirem; pare e solicite decisão nativa se houver conflito de domínio/requisito/decisão. Nunca decida conflitos em headless.\n- Ao retomar após limite, inspecione git diff/log e continue o trabalho parcial sem repetir operações já concluídas.\n- Ao final de CADA tarefa: `git add` só no que você tocou e um commit próprio."
+        }
+      ]
+    },
+    {
+      "id": "faixa-8",
+      "branch": "spec/acompanhamento-producao-faixa-8-e361a37b1657",
+      "worktree": "../onp-worktrees/projeto_azevedo-acompanhamento-producao-faixa-8-e361a37b1657",
+      "tarefas": [
+        {
+          "id": "T-008",
+          "titulo": "Componentes visuais de gráficos SVG nativos, catálogo tributário e relatório",
+          "modelo": null,
+          "esforco": "medium",
+          "arquivos": [
+            "src/ui/charts.js",
+            "src/ui/tax-catalog-view.js",
+            "src/ui/report-view.js"
+          ],
+          "refs": [
+            "US-003",
+            "US-006",
+            "US-007",
+            "AC-008",
+            "AC-009",
+            "AC-015",
+            "AC-016"
+          ],
+          "prompt": "Você executa UMA tarefa da feature \"acompanhamento-producao\" (fluxo onp-spec, spec-anchored).\nLeia primeiro: .spec/features/acompanhamento-producao/spec.md, .spec/features/acompanhamento-producao/tasks.md e .spec/constituicao.md.\n\nSua tarefa (somente ela):\nT-008 — \"Componentes visuais de gráficos SVG nativos, catálogo tributário e relatório\"\n  critérios/refs: AC-008 (Catálogo tributário integral fiel ao PDF oficial BTG), AC-009 (Simulação de alíquota do catálogo e variação de ISS na corretagem), AC-015 (Séries de dados consistentes para os gráficos interativos), AC-016 (Montagem completa do relatório final executivo)\n  arquivos permitidos (e seus testes): src/ui/charts.js, src/ui/tax-catalog-view.js, src/ui/report-view.js\n  mensagem de commit: \"T-008 acompanhamento-producao: Componentes visuais de gráficos SVG nativos, catálogo tributário e relatório\"\n\nRegras inegociáveis:\n- Todo critério de aceite referenciado vira teste com @spec:AC-xxx no título.\n- NUNCA enfraqueça, pule (skip/todo) ou apague um teste para passar — teste pulado não é prova e o audit acusa.\n- Rode os testes localmente com `node --test` até passarem.\n- NÃO edite tasks.md, NÃO rode onp-spec verify/audit e NÃO toque em outras tarefas — o orquestrador cuida disso.\n- Specs, PRDs, ADRs, TDDs e documentos existentes são somente leitura. Nunca reformate, migre ou sobrescreva esses arquivos; mudanças de requisito exigem uma proposta separada e resposta do cliente.\n- Leia PRD, ADR, design.md e research.md quando existirem; pare e solicite decisão nativa se houver conflito de domínio/requisito/decisão. Nunca decida conflitos em headless.\n- Ao retomar após limite, inspecione git diff/log e continue o trabalho parcial sem repetir operações já concluídas.\n- Ao final de CADA tarefa: `git add` só no que você tocou e um commit próprio."
+        }
+      ]
+    },
+    {
+      "id": "faixa-9",
+      "branch": "spec/acompanhamento-producao-faixa-9-e361a37b1657",
+      "worktree": "../onp-worktrees/projeto_azevedo-acompanhamento-producao-faixa-9-e361a37b1657",
+      "tarefas": [
+        {
+          "id": "T-009",
+          "titulo": "Shell da aplicação web, formulários de lançamento, parâmetros e integração final",
+          "modelo": null,
+          "esforco": "medium",
+          "arquivos": [
+            "index.html",
+            "src/app.js",
+            "src/ui/dashboard-view.js",
+            "src/ui/operations-view.js"
+          ],
+          "refs": [
+            "US-001",
+            "US-002",
+            "US-004",
+            "US-005",
+            "AC-001",
+            "AC-007",
+            "AC-010",
+            "AC-011",
+            "AC-012",
+            "AC-013",
+            "AC-014",
+            "AC-017"
+          ],
+          "prompt": "Você executa UMA tarefa da feature \"acompanhamento-producao\" (fluxo onp-spec, spec-anchored).\nLeia primeiro: .spec/features/acompanhamento-producao/spec.md, .spec/features/acompanhamento-producao/tasks.md e .spec/constituicao.md.\n\nSua tarefa (somente ela):\nT-009 — \"Shell da aplicação web, formulários de lançamento, parâmetros e integração final\"\n  critérios/refs: AC-001 (Cálculo exato de Renda Fixa Terceiros (caso de prova da planilha)), AC-007 (Resultado consolidado fiel à aba Resultado da planilha), AC-010 (CRUD de operações com recálculo instantâneo), AC-011 (Busca e filtragem de operações com subtotais coerentes), AC-012 (Cenário de exemplo da planilha e limpeza segura), AC-013 (Persistência automática em armazenamento local versionado), AC-014 (Exportação/importação de backup JSON e exportação CSV), AC-017 (Parâmetros editáveis de repasse, imposto Pace e split com restauração do padrão)\n  arquivos permitidos (e seus testes): index.html, src/app.js, src/ui/dashboard-view.js, src/ui/operations-view.js\n  mensagem de commit: \"T-009 acompanhamento-producao: Shell da aplicação web, formulários de lançamento, parâmetros e integração final\"\n\nRegras inegociáveis:\n- Todo critério de aceite referenciado vira teste com @spec:AC-xxx no título.\n- NUNCA enfraqueça, pule (skip/todo) ou apague um teste para passar — teste pulado não é prova e o audit acusa.\n- Rode os testes localmente com `node --test` até passarem.\n- NÃO edite tasks.md, NÃO rode onp-spec verify/audit e NÃO toque em outras tarefas — o orquestrador cuida disso.\n- Specs, PRDs, ADRs, TDDs e documentos existentes são somente leitura. Nunca reformate, migre ou sobrescreva esses arquivos; mudanças de requisito exigem uma proposta separada e resposta do cliente.\n- Leia PRD, ADR, design.md e research.md quando existirem; pare e solicite decisão nativa se houver conflito de domínio/requisito/decisão. Nunca decida conflitos em headless.\n- Ao retomar após limite, inspecione git diff/log e continue o trabalho parcial sem repetir operações já concluídas.\n- Ao final de CADA tarefa: `git add` só no que você tocou e um commit próprio."
+        }
+      ]
+    }
+  ],
+  "sequenciais": [],
+  "concluidas": [],
+  "avisos": [],
+  "sourceFingerprint": "1686454361d996015139d99ef112bb7b079d131de123f824acea3ea8752150b1"
+}

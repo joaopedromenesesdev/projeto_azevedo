@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "large": true,
+  "documentationContract": "onp-docs-v1",
+  "domains": [],
+  "clientRequest": "Pegar toda a base de cálculos da planilha de Excel e tributação por produto e aplicar em um sistema web em HTML, CSS e JS com inputs, outputs e relatório final com dados e gráficos.",
+  "review": {
+    "summary": "Limpeza final de interface para uso diário do assessor (Opção 1 aprovada pelo usuário): remoção do card 'Gerenciamento de Dados e Backup' da aba Parâmetros e dos botões de demonstração 'Carregar Exemplo' da navbar e do dashboard, mantendo a lógica pura de exportação/backup/exemplo intacta no core (AC-012 e AC-014 100% PASS).",
+    "reviewer": "Antigravity (sessão fc8d08cf-1b01-412c-bba3-82a3a8b54234)",
+    "conflicts": [],
+    "fingerprint": "3e83c4e5be3d24f1da1d3893c768c1fcf4bcae2d883c24d19b12af91828a6744",
+    "ownFingerprint": "3e83c4e5be3d24f1da1d3893c768c1fcf4bcae2d883c24d19b12af91828a6744",
+    "reviewedAt": "2026-12-16T15:24:59.781Z",
+    "documents": [
+      ".spec/features/acompanhamento-producao/prd.md",
+      ".spec/features/acompanhamento-producao/adr.md",
+      ".spec/features/acompanhamento-producao/design.md",
+      ".spec/features/acompanhamento-producao/spec.md",
+      ".spec/features/acompanhamento-producao/tasks.md",
+      ".spec/features/acompanhamento-producao/research.md",
+      ".spec/constituicao.md",
+      "onpspec.config.json"
+    ]
+  },
+  "decisions": []
+}

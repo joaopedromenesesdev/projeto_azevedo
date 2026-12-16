@@ -1,0 +1,102 @@
+{
+  "feature": "acompanhamento-producao",
+  "timestamp": "2026-12-16T16:37:24.163Z",
+  "gitRev": null,
+  "command": "node --test --test-reporter=tap \"test/*.test.js\" \"tests/*.test.js\"",
+  "reporter": "tap",
+  "exitCode": 0,
+  "testsParsed": 37,
+  "results": {
+    "AC-001": {
+      "status": "pass",
+      "testName": "AC-001: Cálculo exato de Renda Fixa Terceiros (caso de prova da planilha) @spec:AC-001",
+      "method": "tap"
+    },
+    "AC-002": {
+      "status": "pass",
+      "testName": "AC-002: Cálculo exato de Renda Fixa BTG (repasse integral 100%) @spec:AC-002",
+      "method": "tap"
+    },
+    "AC-003": {
+      "status": "pass",
+      "testName": "AC-003: Cálculo exato de Renda Variável com input de Corretagem (caso de prova da planilha) @spec:AC-003",
+      "method": "tap"
+    },
+    "AC-004": {
+      "status": "pass",
+      "testName": "AC-004: Cálculo exato de Operações Estruturadas @spec:AC-004",
+      "method": "tap"
+    },
+    "AC-005": {
+      "status": "pass",
+      "testName": "AC-005: Cálculo exato de COE @spec:AC-005",
+      "method": "tap"
+    },
+    "AC-006": {
+      "status": "pass",
+      "testName": "AC-006: Validação de valores inválidos antes do cálculo @spec:AC-006",
+      "method": "tap"
+    },
+    "AC-007": {
+      "status": "pass",
+      "testName": "AC-007: Resultado consolidado fiel à aba Resultado da planilha @spec:AC-007",
+      "method": "tap"
+    },
+    "AC-008": {
+      "status": "pass",
+      "testName": "AC-008: Catálogo tributário integral fiel ao PDF oficial BTG @spec:AC-008",
+      "method": "tap"
+    },
+    "AC-009": {
+      "status": "pass",
+      "testName": "AC-009: Simulação de alíquota do catálogo e variação de ISS na corretagem @spec:AC-009",
+      "method": "tap"
+    },
+    "AC-010": {
+      "status": "pass",
+      "testName": "AC-010: CRUD de operações com recálculo instantâneo @spec:AC-010",
+      "method": "tap"
+    },
+    "AC-011": {
+      "status": "pass",
+      "testName": "AC-011: Busca e filtragem de operações com subtotais coerentes @spec:AC-011",
+      "method": "tap"
+    },
+    "AC-012": {
+      "status": "pass",
+      "testName": "AC-012: Cenário de exemplo da planilha e limpeza segura @spec:AC-012",
+      "method": "tap"
+    },
+    "AC-017": {
+      "status": "pass",
+      "testName": "AC-017: Parâmetros editáveis de repasse, imposto Pace e split com restauração do padrão @spec:AC-017",
+      "method": "tap"
+    },
+    "AC-013": {
+      "status": "pass",
+      "testName": "AC-013: Persistência automática em armazenamento local versionado @spec:AC-013",
+      "method": "tap"
+    },
+    "AC-014": {
+      "status": "pass",
+      "testName": "AC-014: Exportação/importação de backup JSON e exportação CSV @spec:AC-014",
+      "method": "tap"
+    },
+    "AC-015": {
+      "status": "pass",
+      "testName": "AC-015: Séries de dados consistentes para os gráficos interativos @spec:AC-015",
+      "method": "tap"
+    },
+    "AC-018": {
+      "status": "pass",
+      "testName": "AC-018: Seletor de Período (Mês/Ano), registro explícito de mês e gráfico em linha anual @spec:AC-018",
+      "method": "tap"
+    },
+    "AC-016": {
+      "status": "pass",
+      "testName": "AC-016: Montagem completa do relatório final executivo @spec:AC-016",
+      "method": "tap"
+    }
+  },
+  "principles": {}
+}

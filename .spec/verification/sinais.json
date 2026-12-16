@@ -1,0 +1,257 @@
+{
+  "schema": 1,
+  "sinais": {
+    "DOCUMENTO_RASCUNHO::acompanhamento-producao::.spec\\features\\acompanhamento-producao\\governance.json": {
+      "codigo": "DOCUMENTO_RASCUNHO",
+      "feature": "acompanhamento-producao",
+      "ref": ".spec\\features\\acompanhamento-producao\\governance.json",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-16T13:01:39.580Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "REVISAO_IMPACTO_PENDENTE::acompanhamento-producao::.spec\\features\\acompanhamento-producao\\governance.json": {
+      "codigo": "REVISAO_IMPACTO_PENDENTE",
+      "feature": "acompanhamento-producao",
+      "ref": ".spec\\features\\acompanhamento-producao\\governance.json",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:18:56.762Z",
+      "gitRev": null
+    },
+    "ARQUIVO_INEXISTENTE::acompanhamento-producao::T-001": {
+      "codigo": "ARQUIVO_INEXISTENTE",
+      "feature": "acompanhamento-producao",
+      "ref": "T-001",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "ARQUIVO_INEXISTENTE::acompanhamento-producao::T-002": {
+      "codigo": "ARQUIVO_INEXISTENTE",
+      "feature": "acompanhamento-producao",
+      "ref": "T-002",
+      "ocorrencias": 3,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "ARQUIVO_INEXISTENTE::acompanhamento-producao::T-003": {
+      "codigo": "ARQUIVO_INEXISTENTE",
+      "feature": "acompanhamento-producao",
+      "ref": "T-003",
+      "ocorrencias": 3,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "ARQUIVO_INEXISTENTE::acompanhamento-producao::T-004": {
+      "codigo": "ARQUIVO_INEXISTENTE",
+      "feature": "acompanhamento-producao",
+      "ref": "T-004",
+      "ocorrencias": 3,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "ARQUIVO_INEXISTENTE::acompanhamento-producao::T-005": {
+      "codigo": "ARQUIVO_INEXISTENTE",
+      "feature": "acompanhamento-producao",
+      "ref": "T-005",
+      "ocorrencias": 3,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "ARQUIVO_INEXISTENTE::acompanhamento-producao::T-006": {
+      "codigo": "ARQUIVO_INEXISTENTE",
+      "feature": "acompanhamento-producao",
+      "ref": "T-006",
+      "ocorrencias": 2,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "ARQUIVO_INEXISTENTE::acompanhamento-producao::T-007": {
+      "codigo": "ARQUIVO_INEXISTENTE",
+      "feature": "acompanhamento-producao",
+      "ref": "T-007",
+      "ocorrencias": 3,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "ARQUIVO_INEXISTENTE::acompanhamento-producao::T-008": {
+      "codigo": "ARQUIVO_INEXISTENTE",
+      "feature": "acompanhamento-producao",
+      "ref": "T-008",
+      "ocorrencias": 3,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "ARQUIVO_INEXISTENTE::acompanhamento-producao::T-009": {
+      "codigo": "ARQUIVO_INEXISTENTE",
+      "feature": "acompanhamento-producao",
+      "ref": "T-009",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "AC_SEM_TESTE::acompanhamento-producao::AC-001": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "acompanhamento-producao",
+      "ref": "AC-001",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "AC_SEM_TESTE::acompanhamento-producao::AC-002": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "acompanhamento-producao",
+      "ref": "AC-002",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "AC_SEM_TESTE::acompanhamento-producao::AC-003": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "acompanhamento-producao",
+      "ref": "AC-003",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "AC_SEM_TESTE::acompanhamento-producao::AC-004": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "acompanhamento-producao",
+      "ref": "AC-004",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "AC_SEM_TESTE::acompanhamento-producao::AC-005": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "acompanhamento-producao",
+      "ref": "AC-005",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "AC_SEM_TESTE::acompanhamento-producao::AC-006": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "acompanhamento-producao",
+      "ref": "AC-006",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "AC_SEM_TESTE::acompanhamento-producao::AC-007": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "acompanhamento-producao",
+      "ref": "AC-007",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "AC_SEM_TESTE::acompanhamento-producao::AC-008": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "acompanhamento-producao",
+      "ref": "AC-008",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "AC_SEM_TESTE::acompanhamento-producao::AC-009": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "acompanhamento-producao",
+      "ref": "AC-009",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "AC_SEM_TESTE::acompanhamento-producao::AC-010": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "acompanhamento-producao",
+      "ref": "AC-010",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "AC_SEM_TESTE::acompanhamento-producao::AC-011": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "acompanhamento-producao",
+      "ref": "AC-011",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "AC_SEM_TESTE::acompanhamento-producao::AC-012": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "acompanhamento-producao",
+      "ref": "AC-012",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "AC_SEM_TESTE::acompanhamento-producao::AC-013": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "acompanhamento-producao",
+      "ref": "AC-013",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "AC_SEM_TESTE::acompanhamento-producao::AC-014": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "acompanhamento-producao",
+      "ref": "AC-014",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "AC_SEM_TESTE::acompanhamento-producao::AC-015": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "acompanhamento-producao",
+      "ref": "AC-015",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "AC_SEM_TESTE::acompanhamento-producao::AC-016": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "acompanhamento-producao",
+      "ref": "AC-016",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    },
+    "GLOB_SEM_ARQUIVOS::—::P-002": {
+      "codigo": "GLOB_SEM_ARQUIVOS",
+      "feature": "—",
+      "ref": "P-002",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-16T13:01:39.582Z",
+      "ultimaVez": "2026-12-16T13:01:39.582Z",
+      "gitRev": null
+    }
+  }
+}

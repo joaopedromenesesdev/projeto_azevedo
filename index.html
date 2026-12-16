@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self';"
+    />
+    <title>Pace Capital · Acompanhamento de Produção e Tributação</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@100;300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles/tokens.css?v=20261216o" />
+    <link rel="stylesheet" href="./styles/main.css?v=20261216o" />
+    <link rel="stylesheet" href="./styles/print.css?v=20261216o" />
+  </head>
+  <body>
+    <header class="navbar no-print">
+      <div class="navbar-inner">
+        <div class="logo-brand" aria-label="Pace Capital — Acompanhamento de Produção">
+          <div class="logo-emblem" aria-hidden="true">PC</div>
+          <div class="logo-text-group">
+            <span class="logo-title">Pace Capital</span>
+            <span class="logo-subtitle">
+              <span class="logo-gold-line" aria-hidden="true"></span>
+              <span>Produção &amp; Tributação</span>
+            </span>
+          </div>
+        </div>
+
+        <nav class="menu" role="tablist" aria-label="Navegação principal">
+          <button class="tab-btn active" type="button" role="tab" data-tab="dashboard" aria-selected="true">
+            Resultado Consolidado
+          </button>
+          <button class="tab-btn" type="button" role="tab" data-tab="lancamentos" aria-selected="false">
+            Lançamentos <span class="tab-badge" id="badge-lancamentos">0</span>
+          </button>
+          <button class="tab-btn" type="button" role="tab" data-tab="tax-catalog" aria-selected="false">
+            Tributação BTG <span class="tab-badge">17</span>
+          </button>
+          <button class="tab-btn" type="button" role="tab" data-tab="params" aria-selected="false">
+            Parâmetros
+          </button>
+          <button class="tab-btn" type="button" role="tab" data-tab="report" aria-selected="false">
+            Relatório Final
+          </button>
+        </nav>
+
+        <div class="navbar-actions">
+          <button id="btn-clear-all" class="btn btn-ghost-light btn-sm" type="button">
+            Limpar
+          </button>
+          <button id="btn-print-report" class="btn btn-gold btn-sm" type="button">
+            Imprimir / PDF
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container_global">
+      <section class="meta-strip no-print" aria-label="Identificação do período e aviso tributário">
+        <div class="meta-fields">
+          <label class="meta-field">
+            Assessor:
+            <input id="meta-assessor" type="text" placeholder="Nome do Assessor" />
+          </label>
+          <div class="meta-field">
+            <label for="meta-periodo-mes">Período:</label>
+            <div class="period-picker">
+              <select id="meta-periodo-mes" class="meta-select" aria-label="Mês de referência">
+                <option value="01">Janeiro</option>
+                <option value="02">Fevereiro</option>
+                <option value="03">Março</option>
+                <option value="04">Abril</option>
+                <option value="05">Maio</option>
+                <option value="06">Junho</option>
+                <option value="07">Julho</option>
+                <option value="08">Agosto</option>
+                <option value="09">Setembro</option>
+                <option value="10">Outubro</option>
+                <option value="11">Novembro</option>
+                <option value="12" selected>Dezembro</option>
+              </select>
+              <select id="meta-periodo-ano" class="meta-select meta-select-year" aria-label="Ano de referência">
+                <option value="2024">2024</option>
+                <option value="2025">2025</option>
+                <option value="2026" selected>2026</option>
+                <option value="2027">2027</option>
+                <option value="2028">2028</option>
+                <option value="2029">2029</option>
+                <option value="2030">2030</option>
+              </select>
+              <button id="btn-register-month" class="btn btn-success btn-sm" type="button" title="Grava o resultado atual do assessor no mês selecionado para o gráfico anual">
+                Registrar Mês
+              </button>
+            </div>
+          </div>
+        </div>
+        <span id="spreadsheet-notice" class="tax-notice">* Projeção aproximada de impostos</span>
+      </section>
+
+      <div id="alert-root" class="no-print"></div>
+
+      <section id="view-dashboard" class="view-panel"></section>
+      <section id="view-lancamentos" class="view-panel hidden"></section>
+      <section id="view-tax-catalog" class="view-panel hidden"></section>
+      <section id="view-params" class="view-panel hidden"></section>
+      <section id="view-report" class="view-panel hidden"></section>
+      <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
+    </main>
+
+    <div id="confirm-modal" class="modal-overlay hidden no-print" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+      <div class="modal-card">
+        <h3 id="confirm-modal-title">Confirmar ação</h3>
+        <p id="confirm-modal-message">Deseja prosseguir com esta operação?</p>
+        <div class="modal-actions">
+          <button id="btn-modal-cancel" class="btn btn-outline" type="button">Cancelar</button>
+          <button id="btn-modal-confirm" class="btn btn-danger" type="button">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Template Oculto do PDF (mantido fora da tela com top: -9999px para medições reais de DOM/Canvas) -->
+    <div
+      id="area-relatorio"
+      class="pdf-container"
+      style="position: fixed; top: -9999px; left: 0; z-index: -1;"
+      aria-hidden="true"
+    ></div>
+
+    <!-- Modal de Preview e Download PDF (anexado diretamente ao body para z-index isolado; NÃO usar .no-print aqui pois pdf-exporting oculta .no-print!) -->
+    <div
+      id="modal-preview"
+      class="modal-preview"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-preview-titulo"
+    >
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-header-title-wrap">
+            <h3 id="modal-preview-titulo">Preview do Relatório ON (Completo)</h3>
+            <span id="modal-preview-status" class="modal-header-hint">Adicione observações por página antes de baixar — captura folha a folha A4</span>
+          </div>
+          <div class="modal-actions">
+            <button id="btn_fechar_preview_pdf" class="btn btn-outline" type="button">Fechar</button>
+            <button id="btn_download_pdf_final" class="btn btn-gold" type="button">Download PDF</button>
+          </div>
+        </div>
+        <div id="modal-body-pdf" class="modal-body"></div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+    <script type="module" src="./src/app.js?v=20261216o"></script>
+  </body>
+</html>

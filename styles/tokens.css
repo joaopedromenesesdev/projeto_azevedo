@@ -1,0 +1,82 @@
+/**
+ * Design System — Pace Capital (Ritmo Wealth Pro)
+ * Tokens oficiais alinhados à documentação de identidade visual da Pace Capital.
+ */
+
+:root {
+  /* Marca & Superfícies Escuras */
+  --primary: #0a1b37;
+  --primary-dark: #071226;
+  --primary-hover: #0f274a;
+  --secondary: #16386b;
+  --accent: #1d4ed8;
+  --accent-blue: #1d4ed8;
+  --accent-blue-soft: #eff6ff;
+
+  /* Dourado Institucional */
+  --accent-gold: linear-gradient(135deg, #0a1b37, #b5945b, #c9a84c, #f0d78c, #0f274a);
+  --gold-text: #9a7b2c;
+  --gold-dark: #9a7b2c;
+  --gold-metallic: #d4af37;
+  --gold-light: #c9a84c;
+  --gold-shimmer: #f0d78c;
+  --gold-warm: #b5945b;
+  --gold-deep: #a8862a;
+  --gold-soft: #fef9ec;
+
+  /* Superfícies & Texto (Light Mode) */
+  --bg: #f1f5f9;
+  --bg-page: #f1f5f9;
+  --card-bg: #ffffff;
+  --bg-card: #ffffff;
+  --bg-subtle: #f8fafc;
+  --bg-hover: #f1f5f9;
+  --text-main: #0a1b37;
+  --text-primary: #0a1b37;
+  --text-muted: #64748b;
+  --text-secondary: #64748b;
+  --text-on-navy: #ffffff;
+  --text-on-navy-muted: #cbd5e1;
+  --border-color: #e2e8f0;
+  --border-subtle: #e1e8f0;
+  --border-strong: #cbd5e1;
+
+  /* Gradiente da Navbar */
+  --nav-gradient: linear-gradient(90deg, #071226 0%, #0a1b37 52%, #16386b 100%);
+  --navy-gradient: linear-gradient(135deg, #071226 0%, #0a1b37 52%, #16386b 100%);
+  --navy-950: #071226;
+  --navy-900: #0a1b37;
+  --navy-700: #16386b;
+
+  /* Semânticas */
+  --success: #10b981;
+  --status-success: #059669;
+  --status-success-deep: #047857;
+  --status-success-soft: #ecfdf5;
+  --status-success-border: #a7f3d0;
+  --warning: #f59e0b;
+  --status-warning: #b45309;
+  --status-warning-soft: #fffbeb;
+  --danger: #ef4444;
+  --status-danger: #dc2626;
+  --status-danger-deep: #b91c1c;
+  --status-danger-soft: #fef2f2;
+  --status-danger-border: #fecaca;
+
+  /* Tipografia */
+  --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-jakarta: 'Plus Jakarta Sans', 'Inter', sans-serif;
+
+  /* Elevação, Curva & Forma */
+  --shadow-sm: 0 4px 12px rgba(7, 18, 38, 0.06);
+  --shadow-md: 0 8px 24px rgba(7, 18, 38, 0.09);
+  --shadow-lg: 0 20px 40px rgba(7, 18, 38, 0.14);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-modal: 20px;
+  --radius-pill: 100px;
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
