@@ -96,4 +96,55 @@ test('storage-exporter: preserva regras customizadas no ciclo JSON e Storage', (
       ),
     ValidationError,
   );
+
+  // Preserva fundsSnapshots e vencimento no ciclo JSON e Storage, rejeitando payloads inválidos
+  store.addOperation({
+    categoryId: 'fundos',
+    produto: 'Fundo Persistido',
+    valor: 100_000,
+    taxa: 0.001,
+    vencimento: '2026-08',
+  });
+  store.saveFundsSnapshot('2026-01');
+  saveStateToStorage(adapter, store.getState());
+  const loadedSnap = loadStateFromStorage(adapter);
+  assert.equal(loadedSnap.ok, true);
+  assert.equal(loadedSnap.state.fundsSnapshots['2026-01'].items.length, 1);
+  assert.equal(loadedSnap.state.fundsSnapshots['2026-01'].items[0].vencimento, '2026-08');
+
+  const roundTripSnap = importStateFromJson(exportStateToJson(store.getState()));
+  assert.equal(roundTripSnap.fundsSnapshots['2026-01'].items[0].vencimento, '2026-08');
+
+  assert.throws(
+    () =>
+      importStateFromJson(
+        JSON.stringify({
+          schemaVersion: 1,
+          state: {
+            operations: [],
+            fundsSnapshots: { '2026-13': { yearMonth: '2026-13', items: [], updatedAt: '' } },
+          },
+        }),
+      ),
+    ValidationError,
+  );
+
+  assert.throws(
+    () =>
+      importStateFromJson(
+        JSON.stringify({
+          schemaVersion: 1,
+          state: {
+            operations: [],
+            fundsSnapshots: {
+              '2026-01': {
+                yearMonth: '2026-01',
+                items: [{ valor: 100, taxa: 0.01, receitaBruta: 1, assessor: 0.5, vencimento: '2026-99' }],
+              },
+            },
+          },
+        }),
+      ),
+    ValidationError,
+  );
 });

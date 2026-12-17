@@ -47,6 +47,31 @@ function cleanOptionalText(value) {
   return trimmed;
 }
 
+function parseOptionalVencimento(value, lineNumber) {
+  const trimmed = cleanOptionalText(value);
+  if (!trimmed) return '';
+  if (/^\d{4}-(0[1-9]|1[0-2])$/.test(trimmed)) {
+    return trimmed;
+  }
+  const isoDate = trimmed.match(/^(\d{4})-(0[1-9]|1[0-2])-\d{2}$/);
+  if (isoDate) {
+    return `${isoDate[1]}-${isoDate[2]}`;
+  }
+  const brDate = trimmed.match(/^\d{2}\/(0[1-9]|1[0-2])\/(\d{4})$/);
+  if (brDate) {
+    return `${brDate[2]}-${brDate[1]}`;
+  }
+  const brMonthYear = trimmed.match(/^(0[1-9]|1[0-2])\/(\d{4})$/);
+  if (brMonthYear) {
+    return `${brMonthYear[2]}-${brMonthYear[1]}`;
+  }
+  throw new ValidationError(
+    `Vencimento inválido ("${trimmed}") na linha ${lineNumber}. Use AAAA-MM ou DD/MM/AAAA.`,
+    'vencimento',
+    'INVALID_VENCIMENTO',
+  );
+}
+
 function parseStrictNumber(raw, label, lineNumber, { allowBlank = false, allowPercent = false } = {}) {
   const trimmed = String(raw ?? '').trim();
   if (!trimmed || trimmed === '-' || trimmed === '—' || trimmed === '–') {
@@ -280,6 +305,7 @@ export function parsePowerBiFundsRows(rows) {
   const categoriaIdx = colIndex['categoria'];
   const liquidezIdx = colIndex['liquidez max'];
   const isinIdx = colIndex['isin'];
+  const vencimentoIdx = colIndex['vencimento'] ?? colIndex['data vencimento'] ?? colIndex['data de vencimento'];
 
   if (roaAdmIdx === undefined || fundoIdx === undefined || valorIdx === undefined) {
     throw new ValidationError(
@@ -406,6 +432,7 @@ export function parsePowerBiFundsRows(rows) {
     const categoria = categoriaIdx !== undefined ? cleanOptionalText(row[categoriaIdx]) : '';
     const liquidezMax = liquidezIdx !== undefined ? cleanOptionalText(row[liquidezIdx]) : '';
     const isin = isinIdx !== undefined ? cleanOptionalText(row[isinIdx]) : '';
+    const vencimento = vencimentoIdx !== undefined ? parseOptionalVencimento(row[vencimentoIdx], lineNumber) : '';
 
     const hasRoa = roaAdm !== null && roaAdm > 0;
     const fundRecord = {
@@ -420,6 +447,7 @@ export function parsePowerBiFundsRows(rows) {
       categoria,
       liquidezMax,
       isin,
+      ...(vencimento ? { vencimento } : {}),
     };
 
     if (hasRoa) {
@@ -574,6 +602,7 @@ export function buildFundsImportPreview(parsedCsv, options = {}) {
       isin: fund.isin,
       liquidez: fund.liquidezMax,
       qtdCotistas: fund.qtdCotistas,
+      ...(fund.vencimento ? { vencimento: fund.vencimento } : {}),
     };
 
     const calc = calculateOperation(opInput, effectiveRules);

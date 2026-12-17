@@ -22,6 +22,7 @@ export function buildExecutiveReport({
   customRules = null,
   metadata = null,
   monthlyHistory = {},
+  fundsSnapshots = {},
   generatedAt = new Date().toISOString(),
 } = {}) {
   const meta = {
@@ -32,7 +33,11 @@ export function buildExecutiveReport({
   const consolidated = calculateConsolidatedResult(operations, customRules);
   const yearMatch = String(meta.periodo ?? '').match(/\b(20\d{2})\b/);
   const reportYear = yearMatch ? yearMatch[1] : '2026';
-  const analytics = buildAnalyticsData(consolidated, { year: reportYear, monthlyHistory });
+  const analytics = buildAnalyticsData(consolidated, {
+    year: reportYear,
+    monthlyHistory,
+    fundsSnapshots,
+  });
   const t = consolidated.totals;
 
   const kpis = {

@@ -17,7 +17,12 @@ export function renderDashboardView(consolidated, options = {}) {
   const selectedYear = options.year ?? '2026';
   const selectedPeriodoLabel = options.periodoLabel ?? `Dezembro / ${selectedYear}`;
   const monthlyHistory = options.monthlyHistory ?? {};
-  const analytics = buildAnalyticsData(consolidated, { year: selectedYear, monthlyHistory });
+  const fundsSnapshots = options.fundsSnapshots ?? {};
+  const analytics = buildAnalyticsData(consolidated, {
+    year: selectedYear,
+    monthlyHistory,
+    fundsSnapshots,
+  });
   const annualSeries = analytics.annualSeries;
   const t = consolidated.totals;
   const effRate = t.receitaBruta > 0 ? t.assessor / t.receitaBruta : 0;
@@ -195,7 +200,7 @@ export function renderDashboardView(consolidated, options = {}) {
       <div class="panel-header">
         <div>
           <h3 class="panel-title">Evolução Anual Mês a Mês — Ganhos do Assessor (${escapeHtml(annualSeries.year)})</h3>
-          <p class="panel-subtitle">Exibe somente os meses confirmados via botão "Registrar Mês".</p>
+          <p class="panel-subtitle">Exibe meses registrados e projeta automaticamente Fundos recorrentes ativos até o vencimento.</p>
         </div>
         <button type="button" class="btn btn-success btn-sm" id="dash-btn-register-month">
           Registrar ${escapeHtml(selectedPeriodoLabel)}

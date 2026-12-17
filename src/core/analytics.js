@@ -20,9 +20,84 @@ const MONTHS_META = Object.freeze([
   { key: '12', short: 'Dez', name: 'Dezembro' },
 ]);
 
+const YEAR_MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+
 function safeRatio(part, total) {
   if (!Number.isFinite(part) || !Number.isFinite(total) || total <= 0) return 0;
   return part / total;
+}
+
+/**
+ * Resolve os fundos recorrentes ativos para uma competência (AAAA-MM) a partir
+ * dos snapshots versionados, selecionando o snapshot mais recente <= yearMonth
+ * e filtrando fundos cujo vencimento ainda não tenha passado (ou vazio = indeterminado).
+ */
+export function resolveRecurringFundsForMonth(fundsSnapshots = {}, yearMonth = '') {
+  if (!YEAR_MONTH_RE.test(String(yearMonth)) || !fundsSnapshots || typeof fundsSnapshots !== 'object') {
+    return {
+      sourceYearMonth: null,
+      items: [],
+      count: 0,
+      valor: 0,
+      receitaBruta: 0,
+      assessor: 0,
+    };
+  }
+
+  const candidateKeys = Object.keys(fundsSnapshots)
+    .filter(
+      (k) =>
+        YEAR_MONTH_RE.test(k) &&
+        k <= yearMonth &&
+        fundsSnapshots[k] &&
+        Array.isArray(fundsSnapshots[k].items),
+    )
+    .sort();
+
+  if (candidateKeys.length === 0) {
+    return {
+      sourceYearMonth: null,
+      items: [],
+      count: 0,
+      valor: 0,
+      receitaBruta: 0,
+      assessor: 0,
+    };
+  }
+
+  const sourceYearMonth = candidateKeys[candidateKeys.length - 1];
+  const snapshot = fundsSnapshots[sourceYearMonth];
+  const activeItems = [];
+  let valor = 0;
+  let receitaBruta = 0;
+  let assessor = 0;
+
+  for (const item of snapshot.items) {
+    if (!item || typeof item !== 'object') continue;
+    const venc = typeof item.vencimento === 'string' ? item.vencimento.trim() : '';
+    if (venc && (!YEAR_MONTH_RE.test(venc) || venc < yearMonth)) {
+      continue;
+    }
+    const itemValor = Number.isFinite(item.valor) && item.valor >= 0 ? item.valor : 0;
+    const itemRecBruta =
+      Number.isFinite(item.receitaBruta) && item.receitaBruta >= 0 ? item.receitaBruta : 0;
+    const itemAssessor =
+      Number.isFinite(item.assessor) && item.assessor >= 0 ? item.assessor : 0;
+
+    activeItems.push({ ...item });
+    valor += itemValor;
+    receitaBruta += itemRecBruta;
+    assessor += itemAssessor;
+  }
+
+  return {
+    sourceYearMonth,
+    items: activeItems,
+    count: activeItems.length,
+    valor,
+    receitaBruta,
+    assessor,
+  };
 }
 
 /**
@@ -173,11 +248,12 @@ export function buildTopRankings(consolidated, limit = 8) {
 }
 
 /**
- * Série anual mês a mês (Jan–Dez) alimentada exclusivamente pelos meses registrados
- * pelo usuário via "Registrar Mês" (monthlyHistory) no ano selecionado (AC-018).
+ * Série anual mês a mês (Jan–Dez) combinando meses confirmados em monthlyHistory
+ * com a projeção recorrente automática dos Fundos ativos em cada competência (AC-018).
  */
-export function buildAnnualMonthlySeries(monthlyHistory = {}, year = '2026') {
+export function buildAnnualMonthlySeries(monthlyHistory = {}, year = '2026', options = {}) {
   const targetYear = String(year || '2026').slice(0, 4);
+  const fundsSnapshots = options?.fundsSnapshots ?? {};
   const months = MONTHS_META.map((m, idx) => ({
     monthIndex: idx + 1,
     monthKey: m.key,
@@ -185,10 +261,13 @@ export function buildAnnualMonthlySeries(monthlyHistory = {}, year = '2026') {
     fullName: m.name,
     yearMonth: `${targetYear}-${m.key}`,
     registered: false,
+    projected: false,
+    sourceYearMonth: null,
     count: 0,
     valor: 0,
     receitaBruta: 0,
     assessor: 0,
+    recurringFundsAssessor: 0,
   }));
 
   const yearsSet = new Set();
@@ -203,14 +282,62 @@ export function buildAnnualMonthlySeries(monthlyHistory = {}, year = '2026') {
     const monthIdx = Number(match[2]) - 1;
     const bucket = months[monthIdx];
     bucket.registered = true;
+    bucket.projected = false;
     bucket.count = Number.isFinite(rec.count) ? rec.count : 0;
     bucket.valor = Number.isFinite(rec.valor) ? rec.valor : 0;
     bucket.receitaBruta = Number.isFinite(rec.receitaBruta) ? rec.receitaBruta : 0;
     bucket.assessor = Number.isFinite(rec.assessor) ? rec.assessor : 0;
+    bucket.recurringFundsAssessor = Number.isFinite(rec.recurringFundsAssessor)
+      ? rec.recurringFundsAssessor
+      : 0;
+  }
+
+  const snapshotEntries =
+    fundsSnapshots && typeof fundsSnapshots === 'object' ? Object.entries(fundsSnapshots) : [];
+  const fundSnapshotMonths = [];
+
+  for (const [ym, snap] of snapshotEntries) {
+    const match = String(ym).match(/^(\d{4})-(0[1-9]|1[0-2])$/);
+    if (!match || !snap || !Array.isArray(snap.items)) continue;
+    yearsSet.add(match[1]);
+    if (match[1] !== targetYear || snap.items.length === 0) continue;
+
+    const monthIdx = Number(match[2]) - 1;
+    const meta = MONTHS_META[monthIdx];
+    const snapAssessor = snap.items.reduce(
+      (sum, it) => sum + (Number.isFinite(it?.assessor) && it.assessor >= 0 ? it.assessor : 0),
+      0,
+    );
+    fundSnapshotMonths.push({
+      yearMonth: ym,
+      monthKey: meta.key,
+      label: meta.short,
+      fullName: meta.name,
+      count: snap.items.length,
+      assessor: snapAssessor,
+    });
+  }
+  fundSnapshotMonths.sort((a, b) => a.yearMonth.localeCompare(b.yearMonth));
+
+  for (const bucket of months) {
+    if (bucket.registered) continue;
+    const recurring = resolveRecurringFundsForMonth(fundsSnapshots, bucket.yearMonth);
+    if (recurring.count > 0 && recurring.assessor > 0) {
+      bucket.projected = true;
+      bucket.sourceYearMonth = recurring.sourceYearMonth;
+      bucket.count = recurring.count;
+      bucket.valor = recurring.valor;
+      bucket.receitaBruta = recurring.receitaBruta;
+      bucket.assessor = recurring.assessor;
+      bucket.recurringFundsAssessor = recurring.assessor;
+    }
   }
 
   const totalAssessor = months.reduce((acc, m) => acc + m.assessor, 0);
   const registeredMonths = months.filter((m) => m.registered);
+  const projectedMonths = months.filter((m) => m.projected);
+  const realizedTotalAssessor = registeredMonths.reduce((acc, m) => acc + m.assessor, 0);
+  const projectedTotalAssessor = projectedMonths.reduce((acc, m) => acc + m.assessor, 0);
   const activeMonths = months.filter((m) => m.assessor > 0);
   const activeMonthsCount = activeMonths.length;
   const averageActiveMonth = activeMonthsCount > 0 ? totalAssessor / activeMonthsCount : 0;
@@ -226,6 +353,11 @@ export function buildAnnualMonthlySeries(monthlyHistory = {}, year = '2026') {
     year: targetYear,
     months,
     registeredMonths,
+    projectedMonths,
+    projectedMonthsCount: projectedMonths.length,
+    fundSnapshotMonths,
+    realizedTotalAssessor,
+    projectedTotalAssessor,
     totalAssessor,
     activeMonthsCount,
     averageActiveMonth,
@@ -244,7 +376,8 @@ export function buildAnalyticsData(consolidated, options = {}) {
   const rankings = buildTopRankings(consolidated);
   const year = options.year ?? '2026';
   const monthlyHistory = options.monthlyHistory ?? {};
-  const annualSeries = buildAnnualMonthlySeries(monthlyHistory, year);
+  const fundsSnapshots = options.fundsSnapshots ?? {};
+  const annualSeries = buildAnnualMonthlySeries(monthlyHistory, year, { fundsSnapshots });
   const hasData = (consolidated?.totals?.count ?? 0) > 0 && (consolidated?.totals?.receitaBruta ?? 0) > 0;
 
   return {

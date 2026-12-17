@@ -12,6 +12,7 @@ import {
   validateOperationInput,
 } from './calculator.js';
 import { createSampleOperations } from './sample-data.js';
+import { resolveRecurringFundsForMonth } from './analytics.js';
 
 let idCounter = 0;
 
@@ -42,6 +43,7 @@ export function createEmptyState() {
     customRules: getDefaultCategoryRules(),
     metadata: createDefaultMetadata(),
     monthlyHistory: {},
+    fundsSnapshots: {},
   };
 }
 
@@ -101,6 +103,9 @@ export function createProductionStore(initialState = null) {
             ...(op.qtdCotistas !== undefined && op.qtdCotistas !== null
               ? { qtdCotistas: Math.trunc(Number(op.qtdCotistas)) }
               : {}),
+            ...(typeof op.vencimento === 'string' && op.vencimento.trim()
+              ? { vencimento: op.vencimento.trim() }
+              : {}),
           };
           validateOperationInput(normalizedOp);
           return normalizedOp;
@@ -137,13 +142,67 @@ export function createProductionStore(initialState = null) {
         const valor = Number(entry.valor ?? 0);
         const count = Number(entry.count ?? 0);
         if (!Number.isFinite(assessor) || assessor < 0) continue;
+        const recurringFundsAssessor = Number(entry.recurringFundsAssessor ?? 0);
         nextHistory[ym] = {
           yearMonth: ym,
           assessor,
           receitaBruta: Number.isFinite(receitaBruta) && receitaBruta >= 0 ? receitaBruta : 0,
           valor: Number.isFinite(valor) && valor >= 0 ? valor : 0,
           count: Number.isFinite(count) && count >= 0 ? Math.trunc(count) : 0,
+          ...(Number.isFinite(recurringFundsAssessor) && recurringFundsAssessor >= 0
+            ? { recurringFundsAssessor }
+            : {}),
           registeredAt: typeof entry.registeredAt === 'string' ? entry.registeredAt : '',
+        };
+      }
+    }
+
+    const nextFundsSnapshots = {};
+    if (
+      raw.fundsSnapshots &&
+      typeof raw.fundsSnapshots === 'object' &&
+      !Array.isArray(raw.fundsSnapshots)
+    ) {
+      for (const [ym, snap] of Object.entries(raw.fundsSnapshots)) {
+        if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(ym)) continue;
+        if (!snap || typeof snap !== 'object' || !Array.isArray(snap.items)) continue;
+        const cleanItems = [];
+        for (const item of snap.items) {
+          if (!item || typeof item !== 'object') continue;
+          const valor = Number(item.valor ?? 0);
+          const taxa = Number(item.taxa ?? 0);
+          const receitaBruta = Number(item.receitaBruta ?? 0);
+          const assessor = Number(item.assessor ?? 0);
+          if (
+            !Number.isFinite(valor) ||
+            valor < 0 ||
+            !Number.isFinite(taxa) ||
+            taxa < 0 ||
+            taxa > 1 ||
+            !Number.isFinite(receitaBruta) ||
+            receitaBruta < 0 ||
+            !Number.isFinite(assessor) ||
+            assessor < 0
+          ) {
+            continue;
+          }
+          const venc = typeof item.vencimento === 'string' ? item.vencimento.trim() : '';
+          if (venc && !/^\d{4}-(0[1-9]|1[0-2])$/.test(venc)) continue;
+          cleanItems.push({
+            id: typeof item.id === 'string' && item.id ? item.id : generateId('op'),
+            produto: typeof item.produto === 'string' ? item.produto : '',
+            cliente: typeof item.cliente === 'string' ? item.cliente : '',
+            valor,
+            taxa,
+            receitaBruta,
+            assessor,
+            ...(venc ? { vencimento: venc } : {}),
+          });
+        }
+        nextFundsSnapshots[ym] = {
+          yearMonth: ym,
+          items: cleanItems,
+          updatedAt: typeof snap.updatedAt === 'string' ? snap.updatedAt : '',
         };
       }
     }
@@ -153,6 +212,7 @@ export function createProductionStore(initialState = null) {
       customRules: nextRules,
       metadata: nextMeta,
       monthlyHistory: nextHistory,
+      fundsSnapshots: nextFundsSnapshots,
     };
   }
 
@@ -173,6 +233,7 @@ export function createProductionStore(initialState = null) {
       monthlyHistory: Object.fromEntries(
         Object.entries(state.monthlyHistory).map(([k, v]) => [k, { ...v }]),
       ),
+      fundsSnapshots: getFundsSnapshots(),
     };
   }
 
@@ -228,6 +289,9 @@ export function createProductionStore(initialState = null) {
         : {}),
       ...(opInput.qtdCotistas !== undefined && opInput.qtdCotistas !== null
         ? { qtdCotistas: Math.trunc(Number(opInput.qtdCotistas)) }
+        : {}),
+      ...(typeof opInput.vencimento === 'string' && opInput.vencimento.trim()
+        ? { vencimento: opInput.vencimento.trim() }
         : {}),
     };
     validateOperationInput(candidate);
@@ -288,6 +352,10 @@ export function createProductionStore(initialState = null) {
       throw new ValidationError(`Operação não encontrada: "${id}".`, 'id', 'NOT_FOUND');
     }
     const current = state.operations[idx];
+    const nextVencimento =
+      patch.vencimento !== undefined
+        ? String(patch.vencimento ?? '').trim()
+        : (current.vencimento ?? '');
     const merged = {
       ...current,
       ...patch,
@@ -300,6 +368,11 @@ export function createProductionStore(initialState = null) {
       valor: patch.valor !== undefined ? Number(patch.valor) : current.valor,
       taxa: patch.taxa !== undefined ? Number(patch.taxa) : current.taxa,
     };
+    if (nextVencimento) {
+      merged.vencimento = nextVencimento;
+    } else {
+      delete merged.vencimento;
+    }
     validateOperationInput(merged);
     const nextOps = [...state.operations];
     nextOps[idx] = merged;
@@ -340,9 +413,86 @@ export function createProductionStore(initialState = null) {
     );
   }
 
+  function getFundsSnapshots() {
+    return Object.fromEntries(
+      Object.entries(state.fundsSnapshots).map(([k, snap]) => [
+        k,
+        {
+          yearMonth: snap.yearMonth,
+          updatedAt: snap.updatedAt,
+          items: (snap.items ?? []).map((item) => ({ ...item })),
+        },
+      ]),
+    );
+  }
+
+  function buildFundsSnapshotRecord(yearMonth) {
+    const fundOps = state.operations.filter((op) => op.categoryId === 'fundos');
+    const items = fundOps.map((op) => {
+      const calc = calculateOperation(op, state.customRules);
+      const venc = typeof op.vencimento === 'string' ? op.vencimento.trim() : '';
+      return {
+        id: op.id,
+        produto: op.produto || 'Fundo',
+        cliente: op.cliente || '',
+        valor: calc.valor,
+        taxa: calc.taxa,
+        receitaBruta: calc.receitaBruta,
+        assessor: calc.assessor,
+        ...(venc ? { vencimento: venc } : {}),
+      };
+    });
+    return {
+      yearMonth,
+      items,
+      updatedAt: new Date().toISOString(),
+    };
+  }
+
+  /**
+   * Salva (ou remove, se vazio) a fotografia recorrente de Fundos para a competência (AAAA-MM).
+   */
+  function saveFundsSnapshot(yearMonth) {
+    if (typeof yearMonth !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(yearMonth)) {
+      throw new ValidationError(
+        `Mês de referência inválido: "${yearMonth}". Use o formato AAAA-MM.`,
+        'yearMonth',
+        'INVALID_YEAR_MONTH',
+      );
+    }
+    const record = buildFundsSnapshotRecord(yearMonth);
+    const nextSnapshots = { ...state.fundsSnapshots };
+    if (record.items.length === 0) {
+      delete nextSnapshots[yearMonth];
+    } else {
+      nextSnapshots[yearMonth] = record;
+    }
+    state = {
+      ...state,
+      fundsSnapshots: nextSnapshots,
+    };
+    notify();
+    return record;
+  }
+
+  function removeFundsSnapshot(yearMonth) {
+    if (!Object.prototype.hasOwnProperty.call(state.fundsSnapshots, yearMonth)) {
+      return false;
+    }
+    const nextSnapshots = { ...state.fundsSnapshots };
+    delete nextSnapshots[yearMonth];
+    state = {
+      ...state,
+      fundsSnapshots: nextSnapshots,
+    };
+    notify();
+    return true;
+  }
+
   /**
    * Registra explicitamente o resultado consolidado atual no histórico anual do mês (YYYY-MM).
-   * Somente meses registrados aparecem no gráfico anual mês a mês (AC-018).
+   * Soma automaticamente os Fundos recorrentes ativos caso não haja fundos na lista de trabalho atual,
+   * sem duplicar quando os fundos já estão carregados em operations (AC-018).
    */
   function registerMonth(yearMonth) {
     if (typeof yearMonth !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(yearMonth)) {
@@ -353,16 +503,56 @@ export function createProductionStore(initialState = null) {
       );
     }
     const consolidated = getConsolidated();
+    const nonFundOps = consolidated.operations.filter((op) => op.categoryId !== 'fundos');
+    const fundOps = consolidated.operations.filter((op) => op.categoryId === 'fundos');
+
+    let nonFundAssessor = 0;
+    let nonFundReceita = 0;
+    let nonFundValor = 0;
+    for (const op of nonFundOps) {
+      nonFundAssessor += op.assessor;
+      nonFundReceita += op.receitaBruta;
+      nonFundValor += op.valor;
+    }
+
+    let fundAssessor = 0;
+    let fundReceita = 0;
+    let fundValor = 0;
+    let fundCount = 0;
+    let nextSnapshots = state.fundsSnapshots;
+
+    if (fundOps.length > 0) {
+      for (const op of fundOps) {
+        if (op.vencimento && op.vencimento < yearMonth) continue;
+        fundAssessor += op.assessor;
+        fundReceita += op.receitaBruta;
+        fundValor += op.valor;
+        fundCount += 1;
+      }
+      nextSnapshots = {
+        ...state.fundsSnapshots,
+        [yearMonth]: buildFundsSnapshotRecord(yearMonth),
+      };
+    } else {
+      const recurring = resolveRecurringFundsForMonth(state.fundsSnapshots, yearMonth);
+      fundAssessor = recurring.assessor;
+      fundReceita = recurring.receitaBruta;
+      fundValor = recurring.valor;
+      fundCount = recurring.count;
+    }
+
     const record = {
       yearMonth,
-      assessor: consolidated.totals.assessor,
-      receitaBruta: consolidated.totals.receitaBruta,
-      valor: consolidated.totals.valor,
-      count: consolidated.totals.count,
+      assessor: nonFundAssessor + fundAssessor,
+      receitaBruta: nonFundReceita + fundReceita,
+      valor: nonFundValor + fundValor,
+      count: nonFundOps.length + fundCount,
+      recurringFundsAssessor: fundAssessor,
       registeredAt: new Date().toISOString(),
     };
     state = {
       ...state,
+      fundsSnapshots: nextSnapshots,
       monthlyHistory: {
         ...state.monthlyHistory,
         [yearMonth]: record,
@@ -523,6 +713,9 @@ export function createProductionStore(initialState = null) {
     getMonthlyHistory,
     registerMonth,
     removeRegisteredMonth,
+    getFundsSnapshots,
+    saveFundsSnapshot,
+    removeFundsSnapshot,
     loadSampleData,
     updateCategoryRule,
     resetRules,

@@ -46,6 +46,7 @@ export function renderReportView(state, options = {}) {
     customRules: state.customRules,
     metadata: state.metadata,
     monthlyHistory: state.monthlyHistory ?? {},
+    fundsSnapshots: state.fundsSnapshots ?? {},
   });
 
   const emissionDate = new Date(report.header.generatedAt).toLocaleString('pt-BR', {
@@ -446,6 +447,7 @@ export function renderPdfReportPages(state, notes = [], options = {}) {
     customRules: state.customRules,
     metadata: state.metadata,
     monthlyHistory: state.monthlyHistory ?? {},
+    fundsSnapshots: state.fundsSnapshots ?? {},
   });
 
   const emissionDate = new Date(report.header.generatedAt).toLocaleString('pt-BR', {

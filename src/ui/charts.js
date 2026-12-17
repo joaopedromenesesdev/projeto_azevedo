@@ -363,26 +363,47 @@ export function renderAnnualLineChart(annualSeries) {
 
   const pointsSvg = coords
     .map((pt) => {
-      const isBest = annualSeries.bestMonth && pt.monthKey === annualSeries.bestMonth.monthKey;
+      const isBest =
+        annualSeries.bestMonth &&
+        !pt.projected &&
+        pt.monthKey === annualSeries.bestMonth.monthKey;
       const hasVal = pt.assessor > 0;
-      const pointFill = isBest ? '#10B981' : '#ffffff';
-      const pointStroke = isBest ? '#047857' : '#0a1b37';
+      const isProjected = Boolean(pt.projected && hasVal);
+      const pointFill = isProjected ? '#ecfeff' : isBest ? '#10B981' : '#ffffff';
+      const pointStroke = isProjected ? '#06B6D4' : isBest ? '#047857' : '#0a1b37';
+      const strokeDash = isProjected ? ' stroke-dasharray="2.5 2"' : '';
+      const labelColor = isProjected ? '#0e7490' : hasVal ? '#0a1b37' : '#64748b';
+      const titleSuffix = isProjected
+        ? `Projeção recorrente de Fundos — base ${pt.sourceYearMonth ?? ''}`
+        : pt.registered && pt.recurringFundsAssessor > 0
+          ? `${pt.count} ${pt.count === 1 ? 'operação' : 'operações'} · inclui ${formatCurrency(pt.recurringFundsAssessor)} de Fundos recorrentes`
+          : `${pt.count} ${pt.count === 1 ? 'operação' : 'operações'}`;
       return `
         <g class="chart-row">
-          <title>${escapeHtml(pt.fullName)}/${escapeHtml(annualSeries.year)}: ${escapeHtml(formatCurrency(pt.assessor))} (${pt.count} ${pt.count === 1 ? 'operação' : 'operações'})</title>
+          <title>${escapeHtml(pt.fullName)}/${escapeHtml(annualSeries.year)}: ${escapeHtml(formatCurrency(pt.assessor))} (${escapeHtml(titleSuffix)})</title>
           <text x="${pt.x.toFixed(2)}" y="${(height - 10).toFixed(2)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="${hasVal ? '700' : '500'}" fill="${hasVal ? '#0a1b37' : '#64748b'}">
             ${escapeHtml(pt.label)}
           </text>
           ${
             hasVal
-              ? `<text x="${pt.x.toFixed(2)}" y="${Math.max(15, pt.y - 13).toFixed(2)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#0a1b37" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">${escapeHtml(formatCurrencyCompact(pt.assessor))}</text>`
+              ? `<text x="${pt.x.toFixed(2)}" y="${Math.max(15, pt.y - 13).toFixed(2)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="${labelColor}" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">${escapeHtml(formatCurrencyCompact(pt.assessor))}</text>`
               : ''
           }
-          <circle cx="${pt.x.toFixed(2)}" cy="${pt.y.toFixed(2)}" r="${hasVal ? 5.5 : 4}" fill="${pointFill}" stroke="${pointStroke}" stroke-width="${hasVal ? 2.8 : 1.8}" />
+          <circle cx="${pt.x.toFixed(2)}" cy="${pt.y.toFixed(2)}" r="${hasVal ? 5.5 : 4}" fill="${pointFill}" stroke="${pointStroke}" stroke-width="${hasVal ? 2.8 : 1.8}"${strokeDash} />
         </g>
       `;
     })
     .join('');
+
+  const legendHtml =
+    (annualSeries.projectedMonthsCount ?? 0) > 0
+      ? `
+      <div class="annual-legend-bar">
+        <span class="annual-legend-item"><span class="annual-dot realized"></span> Realizado (registrado)</span>
+        <span class="annual-legend-item"><span class="annual-dot projected"></span> Projeção recorrente (Fundos ativos)</span>
+      </div>
+    `
+      : '';
 
   const registeredChipsHtml =
     (annualSeries.registeredMonths ?? []).length > 0
@@ -395,6 +416,25 @@ export function renderAnnualLineChart(annualSeries) {
           <span class="month-chip">
             <span>${escapeHtml(m.label)}/${escapeHtml(annualSeries.year)} · ${escapeHtml(formatCurrency(m.assessor))}</span>
             <button type="button" class="month-chip-remove no-print" data-remove-month="${escapeHtml(m.yearMonth)}" title="Remover ${escapeHtml(m.fullName)}/${escapeHtml(annualSeries.year)} do gráfico">×</button>
+          </span>
+        `,
+          )
+          .join('')}
+      </div>
+    `
+      : '';
+
+  const fundSnapshotChipsHtml =
+    (annualSeries.fundSnapshotMonths ?? []).length > 0
+      ? `
+      <div class="registered-months-bar">
+        <span style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);">Base recorrente de Fundos:</span>
+        ${annualSeries.fundSnapshotMonths
+          .map(
+            (m) => `
+          <span class="month-chip month-chip-cyan">
+            <span>${escapeHtml(m.label)}/${escapeHtml(annualSeries.year)} (${m.count} fundo${m.count === 1 ? '' : 's'} · ${escapeHtml(formatCurrency(m.assessor))})</span>
+            <button type="button" class="month-chip-remove no-print" data-remove-funds-snapshot="${escapeHtml(m.yearMonth)}" title="Remover base recorrente de Fundos de ${escapeHtml(m.fullName)}/${escapeHtml(annualSeries.year)}">×</button>
           </span>
         `,
           )
@@ -418,7 +458,9 @@ export function renderAnnualLineChart(annualSeries) {
         <path d="${linePath}" fill="none" stroke="#0a1b37" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
         ${pointsSvg}
       </svg>
+      ${legendHtml}
       ${registeredChipsHtml}
+      ${fundSnapshotChipsHtml}
     </div>
   `;
 }
@@ -799,10 +841,10 @@ export function hydratePdfCharts(scope, report) {
                 tension: 0.35,
                 pointRadius: months.map((m) => (m.assessor > 0 ? 6.5 : 3.5)),
                 pointBackgroundColor: months.map((m) =>
-                  m.monthKey === bestKey ? '#10B981' : '#ffffff',
+                  m.projected ? '#ecfeff' : m.monthKey === bestKey ? '#10B981' : '#ffffff',
                 ),
                 pointBorderColor: months.map((m) =>
-                  m.monthKey === bestKey ? '#047857' : '#0a1b37',
+                  m.projected ? '#06B6D4' : m.monthKey === bestKey ? '#047857' : '#0a1b37',
                 ),
                 pointBorderWidth: 2.5,
               },

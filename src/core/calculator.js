@@ -66,6 +66,16 @@ export function validateOperationInput(input) {
     }
   }
 
+  if (input.vencimento !== undefined && input.vencimento !== null && input.vencimento !== '') {
+    if (typeof input.vencimento !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(input.vencimento.trim())) {
+      throw new ValidationError(
+        'Vencimento inválido. Utilize o formato AAAA-MM (ex.: 2026-12) ou deixe em branco.',
+        'vencimento',
+        'INVALID_VENCIMENTO',
+      );
+    }
+  }
+
   return true;
 }
 
@@ -176,6 +186,9 @@ export function calculateOperation(input, customRules = null) {
     ...(input.liquidez ? { liquidez: String(input.liquidez) } : {}),
     ...(input.qtdCotistas !== undefined && input.qtdCotistas !== null
       ? { qtdCotistas: input.qtdCotistas }
+      : {}),
+    ...(typeof input.vencimento === 'string' && input.vencimento.trim()
+      ? { vencimento: input.vencimento.trim() }
       : {}),
     receitaBruta,
     impostosBtg,

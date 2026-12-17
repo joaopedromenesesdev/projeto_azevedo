@@ -13,8 +13,33 @@ export const MAX_OPERATIONS = 50_000;
 
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const ALLOWED_ENVELOPE_KEYS = new Set(['app', 'schemaVersion', 'savedAt', 'exportedAt', 'state']);
-const ALLOWED_STATE_KEYS = new Set(['operations', 'customRules', 'metadata', 'monthlyHistory']);
-const ALLOWED_HISTORY_KEYS = new Set(['yearMonth', 'assessor', 'receitaBruta', 'valor', 'count', 'registeredAt']);
+const ALLOWED_STATE_KEYS = new Set([
+  'operations',
+  'customRules',
+  'metadata',
+  'monthlyHistory',
+  'fundsSnapshots',
+]);
+const ALLOWED_HISTORY_KEYS = new Set([
+  'yearMonth',
+  'assessor',
+  'receitaBruta',
+  'valor',
+  'count',
+  'recurringFundsAssessor',
+  'registeredAt',
+]);
+const ALLOWED_FUND_SNAPSHOT_KEYS = new Set(['yearMonth', 'items', 'updatedAt']);
+const ALLOWED_FUND_SNAPSHOT_ITEM_KEYS = new Set([
+  'id',
+  'produto',
+  'cliente',
+  'valor',
+  'taxa',
+  'receitaBruta',
+  'assessor',
+  'vencimento',
+]);
 const ALLOWED_OP_KEYS = new Set([
   'id',
   'categoryId',
@@ -30,6 +55,7 @@ const ALLOWED_OP_KEYS = new Set([
   'isin',
   'liquidez',
   'qtdCotistas',
+  'vencimento',
 ]);
 const ALLOWED_RULE_KEYS = new Set([
   'id',
@@ -154,6 +180,9 @@ export function validatePersistedPayload(payload) {
       ...(op.qtdCotistas !== undefined && op.qtdCotistas !== null
         ? { qtdCotistas: Math.trunc(op.qtdCotistas) }
         : {}),
+      ...(typeof op.vencimento === 'string' && op.vencimento.trim()
+        ? { vencimento: op.vencimento.trim() }
+        : {}),
     });
   }
 
@@ -209,7 +238,7 @@ export function validatePersistedPayload(payload) {
         throw new Error(`Registro mensal inválido em "${ym}".`);
       }
       assertAllowedKeys(entry, ALLOWED_HISTORY_KEYS, `monthlyHistory.${ym}`);
-      for (const field of ['assessor', 'receitaBruta', 'valor', 'count']) {
+      for (const field of ['assessor', 'receitaBruta', 'valor', 'count', 'recurringFundsAssessor']) {
         const val = entry[field] ?? 0;
         if (typeof val !== 'number' || !Number.isFinite(val) || val < 0) {
           throw new Error(`Valor inválido em monthlyHistory.${ym}.${field}.`);
@@ -221,7 +250,71 @@ export function validatePersistedPayload(payload) {
         receitaBruta: entry.receitaBruta ?? 0,
         valor: entry.valor ?? 0,
         count: Math.trunc(entry.count ?? 0),
+        ...(entry.recurringFundsAssessor !== undefined
+          ? { recurringFundsAssessor: entry.recurringFundsAssessor }
+          : {}),
         registeredAt: typeof entry.registeredAt === 'string' ? entry.registeredAt : '',
+      };
+    }
+  }
+
+  const normalizedFundsSnapshots = {};
+  if (payload.state.fundsSnapshots !== undefined) {
+    if (
+      !payload.state.fundsSnapshots ||
+      typeof payload.state.fundsSnapshots !== 'object' ||
+      Array.isArray(payload.state.fundsSnapshots)
+    ) {
+      throw new Error('Snapshots de fundos (fundsSnapshots) inválidos no payload.');
+    }
+    for (const [ym, snap] of Object.entries(payload.state.fundsSnapshots)) {
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(ym)) {
+        throw new Error(`Chave de mês inválida em fundsSnapshots: "${ym}".`);
+      }
+      if (!snap || typeof snap !== 'object' || Array.isArray(snap)) {
+        throw new Error(`Snapshot de fundos inválido em "${ym}".`);
+      }
+      assertAllowedKeys(snap, ALLOWED_FUND_SNAPSHOT_KEYS, `fundsSnapshots.${ym}`);
+      if (!Array.isArray(snap.items)) {
+        throw new Error(`Lista de itens inválida em fundsSnapshots.${ym}.`);
+      }
+      if (snap.items.length > MAX_OPERATIONS) {
+        throw new Error(`Limite máximo de ${MAX_OPERATIONS} fundos por snapshot excedido.`);
+      }
+      const cleanItems = [];
+      for (const item of snap.items) {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) {
+          throw new Error(`Item inválido em fundsSnapshots.${ym}.`);
+        }
+        assertAllowedKeys(item, ALLOWED_FUND_SNAPSHOT_ITEM_KEYS, `fundsSnapshots.${ym}.items`);
+        for (const numField of ['valor', 'taxa', 'receitaBruta', 'assessor']) {
+          const val = item[numField];
+          if (typeof val !== 'number' || !Number.isFinite(val) || val < 0) {
+            throw new Error(`Valor inválido em fundsSnapshots.${ym}.items.${numField}.`);
+          }
+        }
+        if (item.taxa > 1) {
+          throw new Error(`Taxa fora de faixa em fundsSnapshots.${ym}.items.`);
+        }
+        const venc = typeof item.vencimento === 'string' ? item.vencimento.trim() : '';
+        if (venc && !/^\d{4}-(0[1-9]|1[0-2])$/.test(venc)) {
+          throw new Error(`Vencimento inválido em fundsSnapshots.${ym}.items: "${venc}".`);
+        }
+        cleanItems.push({
+          id: typeof item.id === 'string' ? item.id : undefined,
+          produto: typeof item.produto === 'string' ? item.produto : '',
+          cliente: typeof item.cliente === 'string' ? item.cliente : '',
+          valor: item.valor,
+          taxa: item.taxa,
+          receitaBruta: item.receitaBruta,
+          assessor: item.assessor,
+          ...(venc ? { vencimento: venc } : {}),
+        });
+      }
+      normalizedFundsSnapshots[ym] = {
+        yearMonth: ym,
+        items: cleanItems,
+        updatedAt: typeof snap.updatedAt === 'string' ? snap.updatedAt : '',
       };
     }
   }
@@ -235,6 +328,7 @@ export function validatePersistedPayload(payload) {
       periodo: typeof rawMeta.periodo === 'string' ? rawMeta.periodo : fallbackMeta.periodo,
     },
     monthlyHistory: normalizedHistory,
+    fundsSnapshots: normalizedFundsSnapshots,
   };
 }
 

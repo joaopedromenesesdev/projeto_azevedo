@@ -396,6 +396,11 @@ export function renderCategoryOperationsView({
             const isFundOp = op.categoryId === 'fundos';
             const rateDecimals = isFundOp ? 4 : 2;
             const fundExtraMeta = [op.isin, op.liquidez].filter(Boolean).join(' · ');
+            const vencBadgeHtml = isFundOp
+              ? op.vencimento
+                ? `<span class="badge badge-gold">Venc. ${escapeHtml(op.vencimento.split('-').reverse().join('/'))}</span>`
+                : '<span class="badge badge-cyan">Recorrente</span>'
+              : '';
             return `
           <tr>
             ${
@@ -410,6 +415,7 @@ export function renderCategoryOperationsView({
             <td class="cell-text-wrap">
               ${escapeHtml(op.produto || '—')}
               ${op.issMunicipio ? `<span class="badge badge-gold">${escapeHtml(op.issMunicipio)}</span>` : ''}
+              ${vencBadgeHtml}
               ${fundExtraMeta ? `<span class="cell-sub">${escapeHtml(fundExtraMeta)}</span>` : ''}
             </td>
             <td class="num">${escapeHtml(formatCurrency(op.valor))}</td>
@@ -522,6 +528,17 @@ export function renderCategoryOperationsView({
           <label for="op-data">Data (opcional)</label>
           <input id="op-data" name="data" type="date" value="${escapeHtml(formState.data)}" />
         </div>
+
+        ${
+          isFundosSelected
+            ? `
+          <div class="field">
+            <label for="op-vencimento">Vencimento (opcional)</label>
+            <input id="op-vencimento" name="vencimento" type="month" value="${escapeHtml(formState.vencimento || '')}" title="Deixe em branco para recorrência contínua (prazo indeterminado)" />
+          </div>
+        `
+            : ''
+        }
 
         <div class="field">
           <label for="op-valor">${isFundosSelected ? 'Valor Alocado (R$) *' : 'Valor (R$) *'}</label>

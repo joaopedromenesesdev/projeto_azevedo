@@ -22,6 +22,7 @@ import {
   parsePowerBiFundsFile,
 } from './core/funds-csv-importer.js';
 import { getTaxItemById } from './core/tax-catalog.js';
+import { resolveRecurringFundsForMonth } from './core/analytics.js';
 import { buildExecutiveReport } from './core/report-model.js';
 import { destroyPdfCharts, hydratePdfCharts } from './ui/charts.js';
 import { renderDashboardView } from './ui/dashboard-view.js';
@@ -80,6 +81,7 @@ function createEmptyFormState(categoryId, defaultDate = new Date().toISOString()
     taxCatalogId: '',
     issMunicipio: categoryId === 'renda_variavel' ? 'RJ' : '',
     data: defaultDate,
+    vencimento: '',
     valorRaw: '',
     taxaRaw: '',
   };
@@ -780,6 +782,14 @@ function initApp() {
         showAlert('info', `Registro de ${ym} removido do gráfico anual.`);
       });
     });
+    document.querySelectorAll('[data-remove-funds-snapshot]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ym = btn.dataset.removeFundsSnapshot;
+        if (!ym) return;
+        store.removeFundsSnapshot(ym);
+        showAlert('info', `Base recorrente de Fundos de ${ym} removida da projeção anual.`);
+      });
+    });
   }
 
   function refreshLivePreviewOnly() {
@@ -848,6 +858,9 @@ function initApp() {
     document.getElementById('op-data')?.addEventListener('change', (e) => {
       formState.data = e.target.value;
     });
+    document.getElementById('op-vencimento')?.addEventListener('change', (e) => {
+      formState.vencimento = e.target.value;
+    });
     document.getElementById('op-tax-catalog')?.addEventListener('change', (e) => {
       formState.taxCatalogId = e.target.value;
       const item = getTaxItemById(formState.taxCatalogId);
@@ -890,14 +903,21 @@ function initApp() {
           taxCatalogId: formState.taxCatalogId || null,
           issMunicipio: formState.issMunicipio || null,
           data: formState.data,
+          ...(selectedCategoryId === 'fundos' ? { vencimento: formState.vencimento || '' } : {}),
           valor,
           taxa,
         };
         if (formState.editingId) {
           store.updateOperation(formState.editingId, payload);
+          if (selectedCategoryId === 'fundos') {
+            store.saveFundsSnapshot(getCurrentYearMonth());
+          }
           showAlert('success', 'Operação atualizada com sucesso.');
         } else {
           store.addOperation(payload);
+          if (selectedCategoryId === 'fundos') {
+            store.saveFundsSnapshot(getCurrentYearMonth());
+          }
           showAlert('success', 'Operação adicionada e consolidada em tempo real.');
         }
         const p = parsePeriodoString(store.getMetadata().periodo);
@@ -922,6 +942,9 @@ function initApp() {
       if (Number.isFinite(rate) && rate >= 0 && rate <= 1) {
         const selStart = e.target.selectionStart;
         store.updateCategoryRule('fundos', { advisorSplitRate: rate });
+        if (store.getOperations().some((op) => op.categoryId === 'fundos')) {
+          store.saveFundsSnapshot(getCurrentYearMonth());
+        }
         const freshEl = document.getElementById('funds-advisor-split');
         if (freshEl) {
           freshEl.focus();
@@ -992,6 +1015,8 @@ function initApp() {
         const result = store.importCategoryOperations('fundos', prev.operationsToImport, {
           mode: fundsImportState.mode,
         });
+        const activeYm = getCurrentYearMonth();
+        store.saveFundsSnapshot(activeYm);
         fundsImportState.lastLaunchSummary = {
           fileName: fundsImportState.fileName,
           importedCount: result.importedCount,
@@ -1060,6 +1085,7 @@ function initApp() {
           taxCatalogId: op.taxCatalogId || '',
           issMunicipio: op.issMunicipio || (op.categoryId === 'renda_variavel' ? 'RJ' : ''),
           data: op.data || '',
+          vencimento: op.vencimento || '',
           valorRaw: op.valor > 0 ? formatNumber(op.valor, 2) : '',
           taxaRaw: String(Number((op.taxa * 100).toFixed(6))).replace('.', ','),
         };
@@ -1069,14 +1095,21 @@ function initApp() {
 
     document.querySelectorAll('[data-action="duplicate"]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        store.duplicateOperation(btn.dataset.id);
+        const copied = store.duplicateOperation(btn.dataset.id);
+        if (copied?.categoryId === 'fundos') {
+          store.saveFundsSnapshot(getCurrentYearMonth());
+        }
         showAlert('info', 'Operação duplicada.');
       });
     });
 
     document.querySelectorAll('[data-action="delete"]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        const targetOp = store.getOperations().find((o) => o.id === btn.dataset.id);
         store.removeOperation(btn.dataset.id);
+        if (targetOp?.categoryId === 'fundos') {
+          store.saveFundsSnapshot(getCurrentYearMonth());
+        }
         showAlert('info', 'Operação removida.');
       });
     });
@@ -1231,6 +1264,7 @@ function initApp() {
         year: parsedPeriod.ano,
         periodoLabel,
         monthlyHistory: state.monthlyHistory,
+        fundsSnapshots: state.fundsSnapshots,
       });
       bindDashboardEvents();
     } else if (activeTab === 'lancamentos') {
@@ -1278,6 +1312,12 @@ function initApp() {
     store.setMetadata({ assessor: e.target.value });
   });
 
+  function getCurrentYearMonth() {
+    const p = parsePeriodoString(store.getMetadata().periodo);
+    const safeMes = p.mes === 'ALL' ? '12' : p.mes;
+    return `${p.ano}-${safeMes}`;
+  }
+
   function handlePeriodChange() {
     const mes = document.getElementById('meta-periodo-mes')?.value || '12';
     const ano = document.getElementById('meta-periodo-ano')?.value || '2026';
@@ -1292,18 +1332,23 @@ function initApp() {
     const ano = document.getElementById('meta-periodo-ano')?.value || '2026';
     const label = formatPeriodoString(mes, ano);
     const ops = store.getOperations();
-    if (ops.length === 0) {
+    const yearMonth = `${ano}-${mes}`;
+    const recurring = resolveRecurringFundsForMonth(store.getFundsSnapshots(), yearMonth);
+    if (ops.length === 0 && recurring.count === 0) {
       showAlert('error', `Adicione ao menos um lançamento antes de registrar ${label}.`);
       return;
     }
-    const yearMonth = `${ano}-${mes}`;
     const alreadyExists = Boolean(store.getMonthlyHistory()[yearMonth]);
     const rec = store.registerMonth(yearMonth);
+    const recurringNote =
+      ops.every((o) => o.categoryId !== 'fundos') && recurring.assessor > 0
+        ? ` (inclui ${formatCurrency(recurring.assessor)} de Fundos recorrentes)`
+        : '';
     showAlert(
       'success',
       alreadyExists
-        ? `Mês ${label} atualizado no gráfico anual (Assessor: ${formatCurrency(rec.assessor)}).`
-        : `Mês ${label} registrado no gráfico anual (Assessor: ${formatCurrency(rec.assessor)}).`,
+        ? `Mês ${label} atualizado no gráfico anual (Assessor: ${formatCurrency(rec.assessor)})${recurringNote}.`
+        : `Mês ${label} registrado no gráfico anual (Assessor: ${formatCurrency(rec.assessor)})${recurringNote}.`,
     );
   }
 

@@ -33,14 +33,18 @@ import {
   exportStateToJson,
   importStateFromJson,
 } from '../src/core/exporter.js';
-import { buildAnalyticsData } from '../src/core/analytics.js';
+import { buildAnalyticsData, buildAnnualMonthlySeries } from '../src/core/analytics.js';
 import { buildExecutiveReport } from '../src/core/report-model.js';
 import {
   renderCategoryOperationsView,
   renderFundsImportCard,
 } from '../src/ui/operations-view.js';
 import { renderDashboardView } from '../src/ui/dashboard-view.js';
-import { renderCategoryBarChart, renderCategoryDonutChart } from '../src/ui/charts.js';
+import {
+  renderAnnualLineChart,
+  renderCategoryBarChart,
+  renderCategoryDonutChart,
+} from '../src/ui/charts.js';
 import { renderPdfReportPages, renderReportView } from '../src/ui/report-view.js';
 
 const REAL_POWERBI_CSV = readFileSync(
@@ -496,4 +500,140 @@ test('AC-027: Importação nativa de planilhas Excel (.xlsx) do Power BI com par
   });
   assert.ok(cardHtml.includes('accept=".xlsx,.csv'));
   assert.ok(cardHtml.includes('Escolher arquivo .XLSX ou .CSV'));
+});
+
+test('AC-028: Recorrência automática de Fundos no gráfico anual, soma com novos ativos sem duplicar e vencimento opcional @spec:AC-028', () => {
+  const store = createProductionStore();
+
+  // 1. Subiu planilha/lançamento de Fundos em Janeiro/2026 (2 fundos: um indeterminado + um com vencimento em Jun/2026)
+  const f1 = store.addOperation({
+    categoryId: 'fundos',
+    cliente: 'Pós-fixado',
+    produto: 'Fundo Aberto Recorrente',
+    valor: 1_000_000,
+    taxa: 0.001, // ROA mensal 0.1% -> bruto 1000 -> assessor 373.40
+  });
+  const f2 = store.addOperation({
+    categoryId: 'fundos',
+    cliente: 'FIP Fechado',
+    produto: 'Fundo Com Vencimento Jun/2026',
+    valor: 500_000,
+    taxa: 0.001, // assessor 186.70
+    vencimento: '2026-06',
+  });
+  assert.ok(f1.id && f2.id);
+  const f1Assessor = calculateOperation(f1).assessor;
+  const f2Assessor = calculateOperation(f2).assessor;
+  const janFundsTotal = f1Assessor + f2Assessor;
+
+  store.saveFundsSnapshot('2026-01');
+
+  // Sem registrar meses ainda, Jan..Jun projetam os 2 fundos e Jul..Dez projetam apenas o fundo aberto
+  const projectedSeries = buildAnnualMonthlySeries(store.getMonthlyHistory(), '2026', {
+    fundsSnapshots: store.getFundsSnapshots(),
+  });
+  assert.equal(projectedSeries.projectedMonthsCount, 12);
+  assert.equal(projectedSeries.months[0].projected, true);
+  assertClose(projectedSeries.months[0].assessor, janFundsTotal, 1e-9, 'Jan projetado');
+  assertClose(projectedSeries.months[5].assessor, janFundsTotal, 1e-9, 'Jun projetado (ainda ativo)');
+  assertClose(projectedSeries.months[6].assessor, f1Assessor, 1e-9, 'Jul projetado (f2 venceu em Jun)');
+  assertClose(projectedSeries.months[11].assessor, f1Assessor, 1e-9, 'Dez projetado');
+
+  const chartSvg = renderAnnualLineChart(projectedSeries);
+  assert.ok(chartSvg.includes('Projeção recorrente (Fundos ativos)'));
+  assert.ok(chartSvg.includes('Base recorrente de Fundos:'));
+
+  // 2. Fevereiro/2026: usuário limpa tela, lança Renda Fixa nova e registra Fevereiro -> soma automática com os fundos de Jan
+  store.clearOperations();
+  const rfFev = store.addOperation({
+    categoryId: 'rf_terceiros',
+    cliente: 'Cliente Novo',
+    produto: 'CDB',
+    valor: 1_000_000,
+    taxa: 0.02, // assessor 4.576,80
+  });
+  const rfFevAssessor = calculateOperation(rfFev).assessor;
+  const fevRecord = store.registerMonth('2026-02');
+  assertClose(fevRecord.assessor, rfFevAssessor + janFundsTotal, 1e-9, 'Fev soma RF + Fundos recorrentes');
+  assertClose(fevRecord.recurringFundsAssessor, janFundsTotal, 1e-9);
+
+  // 3. Março/2026: se os mesmos fundos estiverem em operations junto com novo ativo, NÃO duplica ao registrar
+  store.clearOperations();
+  store.addOperation({
+    categoryId: 'fundos',
+    cliente: 'Pós-fixado',
+    produto: 'Fundo Aberto Recorrente',
+    valor: 1_000_000,
+    taxa: 0.001,
+  });
+  store.addOperation({
+    categoryId: 'fundos',
+    cliente: 'FIP Fechado',
+    produto: 'Fundo Com Vencimento Jun/2026',
+    valor: 500_000,
+    taxa: 0.001,
+    vencimento: '2026-06',
+  });
+  store.addOperation({
+    categoryId: 'rf_terceiros',
+    cliente: 'Cliente Mar',
+    produto: 'LCI',
+    valor: 500_000,
+    taxa: 0.02, // assessor 2.288,40
+  });
+  const marRecord = store.registerMonth('2026-03');
+  assertClose(marRecord.assessor, 2_288.4 + janFundsTotal, 1e-9, 'Mar não duplica fundos já presentes');
+
+  // 4. Abril/2026: sobe nova planilha de Fundos atualizada -> Jan/Fev/Mar ficam intactos e Abr..Dez usam nova base
+  const updatedCsv = [
+    'ROA ADM,ROA PERF,Fundo,Valor Alocado,Qtd Cotistas,Categoria,Liquidez Max,ISIN,Vencimento',
+    '0.012,0,Fundo Atualizado Abril,2000000,3,Crédito Pós,D+1,BRTEST0001,',
+  ].join('\n');
+  const updatedPreview = importFundsFromCsvText(updatedCsv, { advisorSplitRate: 0.5 });
+  store.importCategoryOperations('fundos', updatedPreview.operationsToImport, { mode: 'replace' });
+  store.saveFundsSnapshot('2026-04');
+
+  const abrFundAssessor = updatedPreview.totals.assessor;
+  const seriesAfterAbr = buildAnnualMonthlySeries(store.getMonthlyHistory(), '2026', {
+    fundsSnapshots: store.getFundsSnapshots(),
+  });
+  assertClose(seriesAfterAbr.months[1].assessor, rfFevAssessor + janFundsTotal, 1e-9, 'Fev preservado');
+  assertClose(seriesAfterAbr.months[2].assessor, 2_288.4 + janFundsTotal, 1e-9, 'Mar preservado');
+  assertClose(seriesAfterAbr.months[3].assessor, abrFundAssessor, 1e-9, 'Abr usa nova carteira');
+  assertClose(seriesAfterAbr.months[11].assessor, abrFundAssessor, 1e-9, 'Dez usa nova carteira');
+
+  // 5. Campo opcional Vencimento aparece apenas em Fundos na UI e rejeita formato inválido
+  const fundsFormHtml = renderCategoryOperationsView({
+    categoryId: 'fundos',
+    customRules: store.getRules(),
+    filteredResult: store.getFilteredOperations({ categoryId: 'fundos' }),
+    formState: { cliente: '', produto: '', taxCatalogId: '', issMunicipio: '', data: '', vencimento: '', valorRaw: '', taxaRaw: '' },
+    filters: { search: '', dateFrom: '', dateTo: '' },
+    countsByCategory: { fundos: 1 },
+    fundsImportState: {},
+  });
+  assert.ok(fundsFormHtml.includes('id="op-vencimento"'));
+
+  const rfFormHtml = renderCategoryOperationsView({
+    categoryId: 'rf_terceiros',
+    customRules: store.getRules(),
+    filteredResult: store.getFilteredOperations({ categoryId: 'rf_terceiros' }),
+    formState: { cliente: '', produto: '', taxCatalogId: '', issMunicipio: '', data: '', vencimento: '', valorRaw: '', taxaRaw: '' },
+    filters: { search: '', dateFrom: '', dateTo: '' },
+    countsByCategory: { rf_terceiros: 1 },
+    fundsImportState: {},
+  });
+  assert.ok(!rfFormHtml.includes('id="op-vencimento"'));
+
+  assert.throws(
+    () =>
+      store.addOperation({
+        categoryId: 'fundos',
+        produto: 'Inválido',
+        valor: 1000,
+        taxa: 0.001,
+        vencimento: '2026-13',
+      }),
+    (err) => err instanceof ValidationError && err.code === 'INVALID_VENCIMENTO',
+  );
 });

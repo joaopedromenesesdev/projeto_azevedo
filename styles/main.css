@@ -1074,6 +1074,12 @@ table.report-table tfoot td {
   color: var(--status-danger-deep);
 }
 
+.badge-cyan {
+  background: #ecfeff;
+  border-color: #a5f3fc;
+  color: #0e7490;
+}
+
 /* Barra de filtros (radius 8px + focus ring) */
 .toolbar {
   display: flex;
@@ -1288,6 +1294,46 @@ table.report-table tfoot td {
   font-weight: 600;
 }
 
+.month-chip-cyan {
+  background: #ecfeff;
+  border-color: #a5f3fc;
+  color: #0e7490;
+}
+
+.annual-legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.annual-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.annual-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.annual-dot.realized {
+  background: #ffffff;
+  border: 2.5px solid #0a1b37;
+}
+
+.annual-dot.projected {
+  background: #ecfeff;
+  border: 2px dashed #06B6D4;
+}
+
 .month-chip-remove {
   background: transparent;
   border: none;
@@ -1315,6 +1361,8 @@ table.report-table tfoot td {
   border: 1px solid var(--border-color);
   border-radius: var(--radius);
   padding: 18px;
+  display: flex;
+  flex-direction: column;
   transition: box-shadow 0.28s var(--ease-expo), transform 0.28s var(--ease-expo);
 }
 
@@ -1326,15 +1374,22 @@ table.report-table tfoot td {
 .param-card h4 {
   font-size: 15px;
   margin-bottom: 12px;
+  min-height: 42px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 8px;
+}
+
+.param-card h4 .badge {
+  flex-shrink: 0;
 }
 
 .param-fields {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+  margin-top: auto;
 }
 
 .param-fields .field {
